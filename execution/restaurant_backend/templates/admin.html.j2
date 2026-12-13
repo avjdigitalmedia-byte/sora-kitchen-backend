@@ -99,6 +99,10 @@
     input[type="password"],
     select {
       width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      display: block;
+      box-sizing: border-box;
       padding: 0.52rem 0.72rem;
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-sm);
@@ -106,6 +110,10 @@
       font-size: 0.85rem;
       color: var(--ink);
       background: var(--surface);
+    }
+    input[type="date"], input[type="time"] {
+      -webkit-appearance: none;
+      appearance: none;
     }
     input:focus, select:focus {
       outline: none;
@@ -651,6 +659,76 @@
     .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.8rem; }
     .span-2 { grid-column: span 2; }
 
+    /* WHOLE DAY STORED LOG */
+    .daily-store-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding: 0.78rem 0.95rem;
+      border-radius: var(--radius-sm);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      margin-bottom: 0.95rem;
+    }
+    .daily-auto-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-size: 0.82rem;
+      cursor: pointer;
+      color: var(--ink);
+    }
+    .daily-auto-toggle input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--sage);
+      cursor: pointer;
+    }
+    .stored-days-wrap {
+      display: flex;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 0.2rem;
+    }
+    .stored-day-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.36rem 0.72rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .stored-day-pill:hover { border-color: var(--accent); color: var(--accent); }
+    .stored-day-pill.active {
+      background: var(--espresso);
+      border-color: var(--espresso);
+      color: #fff;
+    }
+    .daily-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+    .daily-stat {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.7rem 0.85rem;
+    }
+    .daily-stat-k { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-muted); font-weight: 700; }
+    .daily-stat-v { font-family: var(--serif); font-size: 1.45rem; font-weight: 600; color: var(--ink); margin-top: 0.12rem; }
+    .daily-stat-s { font-size: 0.74rem; color: var(--ink-muted); margin-top: 0.1rem; }
+
     .toast {
       position: fixed;
       right: 1.25rem;
@@ -692,7 +770,8 @@
       }
       .sidebar.open { left: 0; }
       .workspace { padding: 1.05rem 0.9rem 2.2rem; }
-      .kpi-grid, .grid-2, .grid-3, .form-grid { grid-template-columns: 1fr; }
+      .kpi-grid, .daily-summary-grid, .grid-2, .grid-3, .form-grid { grid-template-columns: 1fr; }
+      .daily-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .span-2 { grid-column: span 1; }
     }
 
@@ -784,6 +863,10 @@
             <span>Reservations</span>
             <span class="nav-count" id="nav-res-count">0</span>
           </button>
+          <button type="button" class="nav-btn" data-tab="tab-daily-log">
+            <span>Whole Day Log</span>
+            <span class="nav-count" id="nav-stored-count">0</span>
+          </button>
           <button type="button" class="nav-btn" data-tab="tab-setup">
             <span>Tables &amp; Hours</span>
           </button>
@@ -873,21 +956,90 @@
               <p class="card-desc">Search guests, change status, or jump directly to any date on the table grid.</p>
             </div>
             <div style="display:flex;gap:0.55rem;flex-wrap:wrap;align-items:center;">
-              <select id="res-scope-filter" style="width:170px;">
+              <select id="res-scope-filter" style="width:205px;">
                 <option value="upcoming">All Upcoming Dates</option>
-                <option value="selected">Selected Date Only</option>
+                <option value="selected">Whole Day (Selected Date)</option>
+                <option value="all">All Dates (History + Upcoming)</option>
               </select>
-              <input id="res-search" type="text" placeholder="Search name, code, phone..." style="width:210px;">
-              <select id="res-status-filter" style="width:145px;">
+              <input id="res-search" type="text" placeholder="Search name, code, phone..." style="width:200px;">
+              <select id="res-status-filter" style="width:140px;">
                 <option value="all">All Statuses</option>
                 <option value="confirmed">Confirmed</option>
                 <option value="seated">Seated</option>
                 <option value="completed">Completed</option>
                 <option value="cancelled">Cancelled</option>
               </select>
+              <button type="button" class="btn btn-sm" id="btn-goto-daily-log">Whole Day Archive &rarr;</button>
             </div>
           </div>
           <div class="table-wrap" id="res-table-wrap"></div>
+        </div>
+      </section>
+
+      <!-- TAB: WHOLE DAY STORED LOG -->
+      <section id="tab-daily-log" class="tab-panel hidden">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="serif">Store &amp; Revisit Whole Day Reservations</h2>
+              <p class="card-desc">Stores every reservation for an entire day (morning cafe, lunch, and dinner&mdash;including completed &amp; cancelled) in the database and on this device so you can return anytime to inspect the day.</p>
+            </div>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
+              <input id="daily-log-date" type="date" value="{{ today_iso }}" style="width:165px;">
+              <button type="button" class="btn btn-sm" id="btn-daily-today">Today</button>
+              <button type="button" class="btn btn-sm" id="btn-daily-yesterday">Yesterday</button>
+              <button type="button" class="btn btn-sm btn-primary" id="btn-store-whole-day">Store Whole Day Now</button>
+              <button type="button" class="btn btn-sm" id="btn-export-day-csv">Download Day CSV</button>
+            </div>
+          </div>
+
+          <div class="daily-store-bar">
+            <label class="daily-auto-toggle">
+              <input type="checkbox" id="toggle-auto-store-day" checked>
+              <span><strong>Auto-store reservations for the whole day</strong> (automatically saves daily reservations as you work or when bookings arrive)</span>
+            </label>
+            <span class="badge b-confirmed" id="daily-store-status">Stored on device &bull; Ready</span>
+          </div>
+
+          <div>
+            <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--ink-muted);font-weight:700;margin-bottom:0.4rem;">Saved Days (Click Any Day to Inspect)</div>
+            <div class="stored-days-wrap" id="daily-stored-chips"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="serif" id="daily-ledger-title">Whole Day Ledger</h2>
+              <p class="card-desc" id="daily-ledger-sub">Full chronological breakdown from morning opening through late evening.</p>
+            </div>
+            <input id="daily-log-search" type="text" placeholder="Search name, code, table..." style="width:220px;">
+          </div>
+
+          <div class="daily-summary-grid" id="daily-summary-grid">
+            <div class="daily-stat">
+              <div class="daily-stat-k">Full-Day Bookings</div>
+              <div class="daily-stat-v" id="daily-stat-total">0</div>
+              <div class="daily-stat-s">All statuses combined</div>
+            </div>
+            <div class="daily-stat">
+              <div class="daily-stat-k">Guests Hosted</div>
+              <div class="daily-stat-v" id="daily-stat-covers">0</div>
+              <div class="daily-stat-s">Excluding cancelled</div>
+            </div>
+            <div class="daily-stat">
+              <div class="daily-stat-k">Meal Periods</div>
+              <div class="daily-stat-v" id="daily-stat-periods">0 / 0 / 0</div>
+              <div class="daily-stat-s">Brunch &middot; Lunch &middot; Dinner</div>
+            </div>
+            <div class="daily-stat">
+              <div class="daily-stat-k">Active / Done / Cancel</div>
+              <div class="daily-stat-v" id="daily-stat-status">0 / 0 / 0</div>
+              <div class="daily-stat-s" id="daily-stat-source">Live + Stored Ledger</div>
+            </div>
+          </div>
+
+          <div class="table-wrap" id="daily-ledger-wrap"></div>
         </div>
       </section>
 
@@ -1089,6 +1241,309 @@
       let SELECTED_PERIOD_KEY = "dinner";
       let KNOWN_RES_CODES = new Set();
       let FIRST_LOAD_DONE = false;
+      const DAILY_LEDGER_KEY = "sora_daily_ledger_v1";
+      const DAILY_AUTO_KEY = "sora_auto_store_daily";
+      const DAILY_SERVER_CACHE = {};
+      let LAST_SNAP_SIG = {};
+
+      function isAutoStoreDailyEnabled() {
+        return localStorage.getItem(DAILY_AUTO_KEY) !== "0";
+      }
+
+      function readLocalLedger() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(DAILY_LEDGER_KEY) || "{}");
+          return parsed && typeof parsed === "object" ? parsed : {};
+        } catch (_) {
+          return {};
+        }
+      }
+
+      function writeLocalLedger(ledger) {
+        try {
+          const keys = Object.keys(ledger).sort().reverse().slice(0, 60);
+          const trimmed = {};
+          keys.forEach((k) => { trimmed[k] = ledger[k]; });
+          localStorage.setItem(DAILY_LEDGER_KEY, JSON.stringify(trimmed));
+        } catch (_) {}
+      }
+
+      function upsertDayInLocalLedger(dateStr, rows, savedAtOverride) {
+        if (!dateStr) return;
+        const ledger = readLocalLedger();
+        const existing = ledger[dateStr] && Array.isArray(ledger[dateStr].reservations) ? ledger[dateStr].reservations : [];
+        const byCode = new Map();
+        existing.forEach((r) => {
+          if (r && r.code) byCode.set(r.code, { ...r, _fromStore: true });
+        });
+        (rows || []).forEach((r) => {
+          if (r && r.code) byCode.set(r.code, { ...r, _fromStore: false });
+        });
+        const merged = Array.from(byCode.values()).sort((a, b) =>
+          String(a.time_slot || "").localeCompare(String(b.time_slot || ""))
+        );
+        ledger[dateStr] = {
+          date: dateStr,
+          saved_at: savedAtOverride || new Date().toISOString(),
+          reservations: merged,
+        };
+        writeLocalLedger(ledger);
+      }
+
+      function syncAutoDailyStoreFromOverview() {
+        if (!OVERVIEW || !isAutoStoreDailyEnabled()) return;
+        const grouped = new Map();
+        grouped.set(OVERVIEW.date, OVERVIEW.reservations || []);
+        (OVERVIEW.all_reservations || OVERVIEW.upcoming_reservations || []).forEach((r) => {
+          if (!r || !r.date) return;
+          if (!grouped.has(r.date)) grouped.set(r.date, []);
+          const arr = grouped.get(r.date);
+          if (!arr.some((x) => x.code === r.code)) arr.push(r);
+        });
+        grouped.forEach((rows, dStr) => {
+          if (rows.length || dStr === OVERVIEW.date) {
+            upsertDayInLocalLedger(dStr, rows);
+          }
+        });
+        const curRows = OVERVIEW.reservations || [];
+        const sig = `${OVERVIEW.date}:${curRows.map((r) => `${r.code}:${r.status}:${r.table_id}`).join("|")}`;
+        if (curRows.length && LAST_SNAP_SIG[OVERVIEW.date] !== sig) {
+          LAST_SNAP_SIG[OVERVIEW.date] = sig;
+          api("/api/admin/daily-log", {
+            method: "POST",
+            body: JSON.stringify({ date: OVERVIEW.date }),
+          })
+            .then((snap) => {
+              DAILY_SERVER_CACHE[OVERVIEW.date] = snap;
+            })
+            .catch(() => {});
+        }
+      }
+
+      function renderStoredDayChips() {
+        const wrap = document.getElementById("daily-stored-chips");
+        const navBadge = document.getElementById("nav-stored-count");
+        const activeDate = (document.getElementById("daily-log-date")?.value || admDate.value || isoOffset(0));
+        if (!wrap) return;
+
+        const ledger = readLocalLedger();
+        const combined = new Map();
+        (OVERVIEW?.stored_dates || []).forEach((d) => {
+          combined.set(d.date, { date: d.date, count: d.total_count, hasSnap: Boolean(d.snapshot_saved_at) });
+        });
+        Object.keys(ledger).forEach((dStr) => {
+          const rows = (ledger[dStr] && ledger[dStr].reservations) || [];
+          if (!rows.length && dStr !== OVERVIEW?.today) return;
+          const prev = combined.get(dStr);
+          combined.set(dStr, {
+            date: dStr,
+            count: Math.max(prev ? prev.count : 0, rows.length),
+            hasSnap: true,
+          });
+        });
+
+        const sorted = Array.from(combined.values()).sort((a, b) => b.date.localeCompare(a.date));
+        if (navBadge) navBadge.textContent = String(sorted.filter((s) => s.count > 0).length);
+
+        if (!sorted.length) {
+          wrap.innerHTML = `<span style="font-size:0.8rem;color:var(--ink-muted);">No stored reservation days yet. Pick Today or click "Store Whole Day Now".</span>`;
+          return;
+        }
+        wrap.innerHTML = sorted
+          .map((item) => {
+            const label = item.date === OVERVIEW?.today ? `Today (${item.date})` : item.date;
+            return `<button type="button" class="stored-day-pill ${item.date === activeDate ? "active" : ""}" data-pick-stored-day="${esc(item.date)}">${esc(label)} <span style="opacity:0.78;">&bull; ${item.count}</span></button>`;
+          })
+          .join("");
+      }
+
+      function getMergedDailyRows(dateStr, serverSnap) {
+        let serverRows = [];
+        if (serverSnap && Array.isArray(serverSnap.reservations)) {
+          serverRows = serverSnap.reservations;
+        } else if (OVERVIEW && OVERVIEW.date === dateStr) {
+          serverRows = OVERVIEW.reservations || [];
+        } else if (OVERVIEW && Array.isArray(OVERVIEW.all_reservations)) {
+          serverRows = OVERVIEW.all_reservations.filter((r) => r.date === dateStr);
+        }
+
+        const ledger = readLocalLedger();
+        const localEntry = ledger[dateStr];
+        const archivedServer = (serverSnap && serverSnap.archived_reservations) || [];
+        const localRows = (localEntry && localEntry.reservations) || [];
+
+        const mergedMap = new Map();
+        localRows.forEach((r) => {
+          if (r && r.code) mergedMap.set(r.code, { ...r, _sourceTag: "Device Archive" });
+        });
+        archivedServer.forEach((r) => {
+          if (r && r.code) mergedMap.set(r.code, { ...r, _sourceTag: "DB Snapshot" });
+        });
+        serverRows.forEach((r) => {
+          if (r && r.code) mergedMap.set(r.code, { ...r, _sourceTag: "Live + Stored" });
+        });
+
+        const rows = Array.from(mergedMap.values()).sort((a, b) =>
+          String(a.time_slot || "").localeCompare(String(b.time_slot || ""))
+        );
+        return {
+          rows,
+          hasLive: serverRows.length > 0,
+          savedAt: (serverSnap && serverSnap.snapshot_saved_at) || (localEntry && localEntry.saved_at) || null,
+        };
+      }
+
+      function renderDailyLedgerRows(dateStr, serverSnap) {
+        const dStr = dateStr || isoOffset(0);
+        const searchVal = (document.getElementById("daily-log-search")?.value || "").trim().toLowerCase();
+        const merged = getMergedDailyRows(dStr, serverSnap);
+        const allDayRows = merged.rows;
+
+        let active = 0;
+        let done = 0;
+        let cancelled = 0;
+        let covers = 0;
+        const pCounts = { brunch: 0, lunch: 0, dinner: 0 };
+        allDayRows.forEach((r) => {
+          if (pCounts[r.period_key] !== undefined) pCounts[r.period_key] += 1;
+          if (r.status === "confirmed" || r.status === "seated") {
+            active += 1;
+            covers += Number(r.guests_count || 0);
+          } else if (r.status === "completed") {
+            done += 1;
+            covers += Number(r.guests_count || 0);
+          } else if (r.status === "cancelled") {
+            cancelled += 1;
+          }
+        });
+
+        const titleEl = document.getElementById("daily-ledger-title");
+        if (titleEl) titleEl.textContent = `Whole Day Ledger — ${dStr}`;
+        document.getElementById("daily-stat-total").textContent = String(allDayRows.length);
+        document.getElementById("daily-stat-covers").textContent = String(covers);
+        document.getElementById("daily-stat-periods").textContent = `${pCounts.brunch} / ${pCounts.lunch} / ${pCounts.dinner}`;
+        document.getElementById("daily-stat-status").textContent = `${active} / ${done} / ${cancelled}`;
+        document.getElementById("daily-stat-source").textContent = merged.savedAt
+          ? `Stored ${new Date(merged.savedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`
+          : "Live DB View";
+
+        const statusBadge = document.getElementById("daily-store-status");
+        if (statusBadge) {
+          statusBadge.textContent = merged.savedAt
+            ? `Stored (${dStr}) \u2022 ${allDayRows.length} reservations`
+            : `Unsaved day \u2022 ${allDayRows.length} live`;
+        }
+
+        const filtered = allDayRows.filter((r) => {
+          if (!searchVal) return true;
+          const blob = `${r.code} ${r.time_12} ${r.guest_name} ${r.guest_phone} ${r.guest_email} ${r.table_label} ${r.zone} ${r.notes || ""}`.toLowerCase();
+          return blob.includes(searchVal);
+        });
+
+        const wrap = document.getElementById("daily-ledger-wrap");
+        if (!filtered.length) {
+          wrap.innerHTML = `<p style="color:var(--ink-muted);padding:0.4rem 0;">No reservations stored for ${esc(dStr)}.</p>`;
+          return;
+        }
+        wrap.innerHTML = `<table class="ledger">
+          <thead><tr><th>Time &amp; Period</th><th>Code</th><th>Guest &amp; Contact</th><th>Party</th><th>Table &amp; Section</th><th>Status</th><th>Record</th><th>Action</th></tr></thead>
+          <tbody>
+            ${filtered.map((r) => `
+              <tr>
+                <td class="mono"><strong>${esc(r.time_12 || r.time_slot)}</strong><br><span style="font-size:0.72rem;color:var(--ink-muted);text-transform:capitalize;">${esc(r.period_key || "dinner")}</span></td>
+                <td class="mono">${esc(r.code)}</td>
+                <td><strong>${esc(r.guest_name)}</strong><div style="font-size:0.75rem;color:var(--ink-muted);">${esc(r.guest_phone)} &middot; ${esc(r.guest_email)}</div>${r.notes ? `<div style="font-size:0.72rem;color:var(--accent);margin-top:0.15rem;">Note: ${esc(r.notes)}</div>` : ""}</td>
+                <td>${r.guests_count}</td>
+                <td><strong>${esc(r.table_label)}</strong><div style="font-size:0.74rem;color:var(--ink-muted);">${esc(r.zone)}</div></td>
+                <td><span class="badge b-${esc(r.status)}">${esc(r.status)}</span></td>
+                <td><span style="font-size:0.73rem;color:var(--ink-muted);font-weight:600;">${esc(r._sourceTag || "Stored")}</span></td>
+                <td>${r._sourceTag === "Device Archive" ? `<span style="font-size:0.74rem;color:var(--ink-muted);">Archived</span>` : `<button type="button" class="btn btn-sm" data-res-edit="${esc(r.code)}">Manage</button>`}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>`;
+      }
+
+      async function loadDailyLogView(dateStr) {
+        const dStr = dateStr || isoOffset(0);
+        const dInput = document.getElementById("daily-log-date");
+        if (dInput) dInput.value = dStr;
+        let serverSnap = null;
+        try {
+          serverSnap = await api(`/api/admin/daily-log?date=${encodeURIComponent(dStr)}`);
+          DAILY_SERVER_CACHE[dStr] = serverSnap;
+          if (isAutoStoreDailyEnabled() && serverSnap.reservations) {
+            upsertDayInLocalLedger(dStr, serverSnap.reservations, serverSnap.snapshot_saved_at);
+          }
+        } catch (_) {
+          // Graceful fallback on older deployed backend without /api/admin/daily-log
+          if (OVERVIEW && OVERVIEW.date !== dStr) {
+            try {
+              const dayOv = await api(`/api/admin/overview?date=${encodeURIComponent(dStr)}`);
+              serverSnap = { date: dStr, reservations: dayOv.reservations || [] };
+              DAILY_SERVER_CACHE[dStr] = serverSnap;
+              if (isAutoStoreDailyEnabled()) upsertDayInLocalLedger(dStr, dayOv.reservations || []);
+            } catch (__) {}
+          }
+        }
+        renderStoredDayChips();
+        renderDailyLedgerRows(dStr, serverSnap || DAILY_SERVER_CACHE[dStr] || null);
+      }
+
+      async function storeWholeDayNow(dateStr) {
+        const dStr = dateStr || document.getElementById("daily-log-date")?.value || isoOffset(0);
+        let serverSnap = null;
+        try {
+          serverSnap = await api("/api/admin/daily-log", {
+            method: "POST",
+            body: JSON.stringify({ date: dStr }),
+          });
+          DAILY_SERVER_CACHE[dStr] = serverSnap;
+        } catch (_) {
+          try {
+            const ov = await api(`/api/admin/overview?date=${encodeURIComponent(dStr)}`);
+            serverSnap = { date: dStr, reservations: ov.reservations || [], snapshot_saved_at: new Date().toISOString() };
+            DAILY_SERVER_CACHE[dStr] = serverSnap;
+          } catch (__) {}
+        }
+        const merged = getMergedDailyRows(dStr, serverSnap || DAILY_SERVER_CACHE[dStr] || null);
+        upsertDayInLocalLedger(dStr, merged.rows, new Date().toISOString());
+        if (OVERVIEW) {
+          await loadOverview(true).catch(() => {});
+        }
+        renderStoredDayChips();
+        renderDailyLedgerRows(dStr, serverSnap || DAILY_SERVER_CACHE[dStr] || null);
+        notify(`Stored whole day ledger for ${dStr} (${merged.rows.length} reservations)`);
+      }
+
+      function exportDayCsv(dateStr) {
+        const dStr = dateStr || document.getElementById("daily-log-date")?.value || isoOffset(0);
+        const { rows } = getMergedDailyRows(dStr, DAILY_SERVER_CACHE[dStr] || null);
+        if (!rows.length) {
+          notify(`No reservations stored to export for ${dStr}`);
+          return;
+        }
+        const headers = ["Code", "Date", "Time", "Period", "Guest Name", "Phone", "Email", "Party", "Table", "Zone", "Status", "Occasion", "Notes"];
+        const escCsv = (val) => `"${String(val ?? "").replace(/"/g, '""')}"`;
+        const lines = [headers.map(escCsv).join(",")];
+        rows.forEach((r) => {
+          lines.push([
+            r.code, r.date, r.time_12 || r.time_slot, r.period_key,
+            r.guest_name, r.guest_phone, r.guest_email, r.guests_count,
+            r.table_label, r.zone, r.status, r.occasion, r.notes || "",
+          ].map(escCsv).join(","));
+        });
+        const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `sora-whole-day-${dStr}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        notify(`Downloaded sora-whole-day-${dStr}.csv`);
+      }
 
       const authGate = document.getElementById("auth-gate");
       const appShell = document.getElementById("app-shell");
@@ -1155,7 +1610,7 @@
       function isUserEditingSetupOrVenue() {
         const el = document.activeElement;
         if (!el) return false;
-        const inFormArea = el.closest("#tab-setup, #tab-venue, #action-modal");
+        const inFormArea = el.closest("#tab-daily-log, #tab-setup, #tab-venue, #action-modal");
         return Boolean(inFormArea && ["INPUT", "SELECT", "TEXTAREA"].includes(el.tagName));
       }
 
@@ -1165,6 +1620,7 @@
         const titles = {
           "tab-matrix": ["Live Availability & Arrivals", "15-table live view synced automatically with customer bookings."],
           "tab-reservations": ["Reservations", "All upcoming website & desk bookings, searchable and editable live."],
+          "tab-daily-log": ["Whole Day Log", "Store and inspect full-day reservations (morning cafe through dinner)."],
           "tab-setup": ["Tables & Hours", "Manage the 15-table floor sections, service hours, and closed dates."],
           "tab-venue": ["Pickup & Venue", "Counter pickup orders, restaurant info, and embed setup."],
         };
@@ -1172,6 +1628,9 @@
         document.getElementById("workspace-title").textContent = t[0];
         document.getElementById("workspace-sub").textContent = t[1];
         sidebar.classList.remove("open");
+        if (tabId === "tab-daily-log") {
+          loadDailyLogView(document.getElementById("daily-log-date")?.value || admDate.value || isoOffset(0));
+        }
       }
 
       document.getElementById("side-nav").addEventListener("click", (e) => {
@@ -1268,6 +1727,16 @@
         renderMatrix();
         renderUpcomingLive();
         renderReservations();
+        syncAutoDailyStoreFromOverview();
+        renderStoredDayChips();
+
+        if (!silent || !document.getElementById("tab-daily-log")?.classList.contains("hidden")) {
+          const dInput = document.getElementById("daily-log-date");
+          if (dInput && !dInput.value) dInput.value = OVERVIEW.date;
+          if (!isUserEditingSetupOrVenue()) {
+            renderDailyLedgerRows(dInput ? dInput.value : OVERVIEW.date, DAILY_SERVER_CACHE[dInput ? dInput.value : OVERVIEW.date] || null);
+          }
+        }
 
         // Avoid re-rendering interactive inputs if the user is actively typing in setup/venue
         if (!silent || !isUserEditingSetupOrVenue()) {
@@ -1433,7 +1902,11 @@
         const filterVal = document.getElementById("res-status-filter").value;
         const searchVal = (document.getElementById("res-search").value || "").trim().toLowerCase();
 
-        const pool = scope === "selected" ? OVERVIEW.reservations : (OVERVIEW.upcoming_reservations || OVERVIEW.reservations);
+        const pool = scope === "selected"
+          ? OVERVIEW.reservations
+          : scope === "all"
+            ? (OVERVIEW.all_reservations || OVERVIEW.upcoming_reservations || OVERVIEW.reservations)
+            : (OVERVIEW.upcoming_reservations || OVERVIEW.reservations);
         const rows = pool.filter((r) => {
           if (filterVal !== "all" && r.status !== filterVal) return false;
           if (searchVal) {
@@ -1950,6 +2423,34 @@
 
       document.getElementById("btn-new-walkin").addEventListener("click", () => openWalkInModal());
       document.getElementById("mb-walkin-btn").addEventListener("click", () => openWalkInModal());
+
+      const autoStoreEl = document.getElementById("toggle-auto-store-day");
+      if (autoStoreEl) {
+        autoStoreEl.checked = isAutoStoreDailyEnabled();
+        autoStoreEl.addEventListener("change", () => {
+          localStorage.setItem(DAILY_AUTO_KEY, autoStoreEl.checked ? "1" : "0");
+          notify(autoStoreEl.checked ? "Auto-store whole day enabled" : "Auto-store paused (manual save still available)");
+        });
+      }
+      document.getElementById("btn-goto-daily-log")?.addEventListener("click", () => {
+        const target = admDate.value || isoOffset(0);
+        const dl = document.getElementById("daily-log-date");
+        if (dl) dl.value = target;
+        setActiveTab("tab-daily-log");
+      });
+      document.getElementById("daily-log-date")?.addEventListener("change", (e) => loadDailyLogView(e.target.value));
+      document.getElementById("btn-daily-today")?.addEventListener("click", () => loadDailyLogView(isoOffset(0)));
+      document.getElementById("btn-daily-yesterday")?.addEventListener("click", () => loadDailyLogView(isoOffset(-1)));
+      document.getElementById("btn-store-whole-day")?.addEventListener("click", () => storeWholeDayNow());
+      document.getElementById("btn-export-day-csv")?.addEventListener("click", () => exportDayCsv());
+      document.getElementById("daily-log-search")?.addEventListener("input", () => {
+        const dStr = document.getElementById("daily-log-date")?.value || isoOffset(0);
+        renderDailyLedgerRows(dStr, DAILY_SERVER_CACHE[dStr] || null);
+      });
+      document.getElementById("daily-stored-chips")?.addEventListener("click", (e) => {
+        const chip = e.target.closest("[data-pick-stored-day]");
+        if (chip) loadDailyLogView(chip.dataset.pickStoredDay);
+      });
 
       // Automatic background refresh (every 2.5 seconds) + instant cross-tab signals
       setInterval(() => {

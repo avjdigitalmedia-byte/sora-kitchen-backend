@@ -155,6 +155,13 @@ def init_db(db_path: Optional[Path] = None) -> Path:
                     created_at TEXT NOT NULL
                 );
 
+                CREATE TABLE IF NOT EXISTS daily_reservation_snapshots (
+                    snapshot_date TEXT PRIMARY KEY,
+                    bookings_json TEXT NOT NULL,
+                    summary_json TEXT NOT NULL,
+                    saved_at TEXT NOT NULL
+                );
+
                 CREATE INDEX IF NOT EXISTS idx_res_date_time
                     ON reservations(date, time_slot, status);
                 """
@@ -374,14 +381,30 @@ def _slot_availability_snapshot(
     }
 
 
+def _parse_client_now(raw: Optional[str]) -> Optional[Tuple[str, str]]:
+    if not raw or not isinstance(raw, str):
+        return None
+    m = re.match(r"^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2})$", raw.strip())
+    if not m:
+        return None
+    try:
+        dt_date.fromisoformat(m.group(1))
+        hhmm = normalize_hhmm(m.group(2))
+        return (m.group(1), hhmm)
+    except ValueError:
+        return None
+
+
 def get_availability(
     date_str: str,
     guests_count: int = 2,
     db_path: Optional[Path] = None,
+    client_now: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Return real-time available timings, table counts, and seating zones for `date_str`."""
     dt_date.fromisoformat(date_str)  # validates YYYY-MM-DD
     guests = max(1, min(int(guests_count), 20))
+    now_parts = _parse_client_now(client_now)
     init_db(db_path)
 
     with _DB_LOCK:
@@ -396,6 +419,27 @@ def get_availability(
             ).fetchall()
             venue = {r["key"]: r["value"] for r in conn.execute("SELECT key, value FROM venue_settings").fetchall()}
             snap = _slot_availability_snapshot(conn, date_str, guests, periods, tables, overrides, booked)
+            if now_parts:
+                cur_date, cur_hhmm = now_parts
+                for p in snap["periods"]:
+                    if date_str < cur_date:
+                        p["is_open_today"] = False
+                        p["closed_note"] = p.get("closed_note") or "This date has already passed."
+                        p["slots"] = []
+                    elif date_str == cur_date:
+                        for sl in p["slots"]:
+                            if sl["time_24"] <= cur_hhmm:
+                                sl["is_available"] = False
+                                sl["available_tables"] = 0
+                                sl["is_past"] = True
+                                sl["zones"] = {z: 0 for z in sl.get("zones", {})}
+                            else:
+                                sl["is_past"] = False
+                if date_str < cur_date or (
+                    date_str == cur_date
+                    and not any(s.get("is_available") for p in snap["periods"] if p["is_open_today"] for s in p["slots"])
+                ):
+                    snap["is_open_day"] = False
             snap["venue"] = venue
             return snap
         finally:
@@ -423,6 +467,7 @@ def create_reservation(
     guest_email: str,
     occasion: str = "Casual Dining",
     notes: str = "",
+    client_now: Optional[str] = None,
     db_path: Optional[Path] = None,
 ) -> Dict[str, Any]:
     """
@@ -432,6 +477,11 @@ def create_reservation(
     dt_date.fromisoformat(date_str)
     slot_24 = normalize_hhmm(time_slot)
     guests = max(1, min(int(guests_count), 20))
+    now_parts = _parse_client_now(client_now)
+    if now_parts:
+        cur_date, cur_hhmm = now_parts
+        if date_str < cur_date or (date_str == cur_date and slot_24 <= cur_hhmm):
+            raise LookupError(f"{format_12h(slot_24)} on {date_str} has already passed.")
     init_db(db_path)
 
     with _DB_LOCK:
@@ -606,6 +656,50 @@ def get_admin_overview(date_str: Optional[str] = None, db_path: Optional[Path] =
                 d["time_12"] = format_12h(d["time_slot"])
                 upcoming_reservations.append(d)
 
+            all_rows = conn.execute(
+                "SELECT * FROM reservations ORDER BY date DESC, time_slot DESC, id DESC LIMIT 400"
+            ).fetchall()
+            all_reservations = []
+            for r in all_rows:
+                d = dict(r)
+                d["time_12"] = format_12h(d["time_slot"])
+                all_reservations.append(d)
+
+            date_map: Dict[str, Dict[str, Any]] = {}
+            for row in conn.execute(
+                """
+                SELECT
+                    date,
+                    COUNT(*) AS total_count,
+                    SUM(CASE WHEN status != 'cancelled' THEN guests_count ELSE 0 END) AS covers
+                FROM reservations
+                GROUP BY date
+                ORDER BY date DESC
+                LIMIT 120
+                """
+            ).fetchall():
+                date_map[row["date"]] = {
+                    "date": row["date"],
+                    "total_count": int(row["total_count"] or 0),
+                    "covers": int(row["covers"] or 0),
+                    "snapshot_saved_at": None,
+                }
+            for snap in conn.execute(
+                "SELECT snapshot_date, summary_json, saved_at FROM daily_reservation_snapshots ORDER BY snapshot_date DESC LIMIT 120"
+            ).fetchall():
+                s_sum = json.loads(snap["summary_json"] or "{}")
+                dt_key = snap["snapshot_date"]
+                if dt_key in date_map:
+                    date_map[dt_key]["snapshot_saved_at"] = snap["saved_at"]
+                else:
+                    date_map[dt_key] = {
+                        "date": dt_key,
+                        "total_count": int(s_sum.get("total_count", 0)),
+                        "covers": int(s_sum.get("total_covers", 0)),
+                        "snapshot_saved_at": snap["saved_at"],
+                    }
+            stored_dates = sorted(date_map.values(), key=lambda item: item["date"], reverse=True)
+
             periods = []
             for p in conn.execute("SELECT * FROM service_periods ORDER BY start_time").fetchall():
                 pd_dict = dict(p)
@@ -633,6 +727,8 @@ def get_admin_overview(date_str: Optional[str] = None, db_path: Optional[Path] =
                 "venue": venue,
                 "reservations": reservations,
                 "upcoming_reservations": upcoming_reservations,
+                "all_reservations": all_reservations,
+                "stored_dates": stored_dates,
                 "tables": tables,
                 "periods": periods,
                 "overrides": overrides,
@@ -936,5 +1032,108 @@ def update_venue_info(updates: Dict[str, str], db_path: Optional[Path] = None) -
                         (k, str(v).strip()),
                     )
             return {r["key"]: r["value"] for r in conn.execute("SELECT key, value FROM venue_settings").fetchall()}
+        finally:
+            conn.close()
+
+
+def _summarize_day_rows(rows: List[Dict[str, Any]]) -> Dict[str, Any]:
+    active_count = 0
+    completed_count = 0
+    cancelled_count = 0
+    total_covers = 0
+    by_period = {"brunch": 0, "lunch": 0, "dinner": 0}
+    for r in rows:
+        st = r.get("status", "confirmed")
+        pk = r.get("period_key", "dinner")
+        if pk in by_period:
+            by_period[pk] += 1
+        if st in ("confirmed", "seated"):
+            active_count += 1
+            total_covers += int(r.get("guests_count") or 0)
+        elif st == "completed":
+            completed_count += 1
+            total_covers += int(r.get("guests_count") or 0)
+        elif st == "cancelled":
+            cancelled_count += 1
+    return {
+        "total_count": len(rows),
+        "active_count": active_count,
+        "completed_count": completed_count,
+        "cancelled_count": cancelled_count,
+        "total_covers": total_covers,
+        "by_period": by_period,
+    }
+
+
+def get_daily_snapshot(date_str: str, db_path: Optional[Path] = None) -> Dict[str, Any]:
+    """Return full-day reservations and any archived database snapshot for date_str."""
+    dt_date.fromisoformat(date_str)
+    init_db(db_path)
+    with _DB_LOCK:
+        conn = _connect(db_path)
+        try:
+            live_rows = []
+            for r in conn.execute(
+                "SELECT * FROM reservations WHERE date = ? ORDER BY time_slot ASC, id ASC",
+                (date_str,),
+            ).fetchall():
+                d = dict(r)
+                d["time_12"] = format_12h(d["time_slot"])
+                live_rows.append(d)
+
+            snap = conn.execute(
+                "SELECT bookings_json, summary_json, saved_at FROM daily_reservation_snapshots WHERE snapshot_date = ?",
+                (date_str,),
+            ).fetchone()
+            archived_rows = json.loads(snap["bookings_json"]) if snap else []
+            saved_at = snap["saved_at"] if snap else None
+
+            return {
+                "date": date_str,
+                "reservations": live_rows,
+                "summary": _summarize_day_rows(live_rows),
+                "snapshot_saved_at": saved_at,
+                "archived_reservations": archived_rows,
+                "archived_summary": json.loads(snap["summary_json"]) if snap else None,
+            }
+        finally:
+            conn.close()
+
+
+def save_daily_snapshot(date_str: str, db_path: Optional[Path] = None) -> Dict[str, Any]:
+    """Persist a full-day reservation ledger snapshot for date_str into SQLite."""
+    dt_date.fromisoformat(date_str)
+    init_db(db_path)
+    with _DB_LOCK:
+        conn = _connect(db_path)
+        try:
+            rows = []
+            for r in conn.execute(
+                "SELECT * FROM reservations WHERE date = ? ORDER BY time_slot ASC, id ASC",
+                (date_str,),
+            ).fetchall():
+                d = dict(r)
+                d["time_12"] = format_12h(d["time_slot"])
+                rows.append(d)
+
+            summary = _summarize_day_rows(rows)
+            now_iso = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+            conn.execute(
+                """
+                INSERT INTO daily_reservation_snapshots(snapshot_date, bookings_json, summary_json, saved_at)
+                VALUES (?, ?, ?, ?)
+                ON CONFLICT(snapshot_date) DO UPDATE SET
+                    bookings_json = excluded.bookings_json,
+                    summary_json = excluded.summary_json,
+                    saved_at = excluded.saved_at
+                """,
+                (date_str, json.dumps(rows), json.dumps(summary), now_iso),
+            )
+            return {
+                "date": date_str,
+                "reservations": rows,
+                "summary": summary,
+                "snapshot_saved_at": now_iso,
+            }
         finally:
             conn.close()

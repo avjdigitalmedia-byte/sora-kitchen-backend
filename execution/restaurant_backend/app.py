@@ -52,6 +52,7 @@ class PublicReservationRequest(BaseModel):
     occasion: str = Field(default="Casual Dining", max_length=80)
     notes: str = Field(default="", max_length=600)
     website_confirm_hp: str = Field(default="", max_length=100)
+    client_now: Optional[str] = Field(default=None, max_length=24)
 
 
 class PublicOrderItem(BaseModel):
@@ -125,6 +126,10 @@ class AdminVenueUpdate(BaseModel):
     email: Optional[str] = None
 
 
+class AdminDailyLogSave(BaseModel):
+    date: str = Field(..., min_length=10, max_length=10)
+
+
 app = FastAPI(title="Sora Kitchen Reservation Backend", version="1.0.0")
 app.add_middleware(
     CORSMiddleware,
@@ -159,9 +164,10 @@ def api_health() -> Dict[str, Any]:
 def api_public_availability(
     date: str = Query(default_factory=lambda: dt_date.today().isoformat()),
     guests: int = Query(default=2, ge=1, le=20),
+    client_now: Optional[str] = None,
 ) -> Dict[str, Any]:
     try:
-        return db.get_availability(date, guests, db_path=_db())
+        return db.get_availability(date, guests, db_path=_db(), client_now=client_now)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
@@ -182,6 +188,7 @@ def api_public_create_reservation(req: PublicReservationRequest) -> Dict[str, An
             guest_email=req.guest_email,
             occasion=req.occasion,
             notes=req.notes,
+            client_now=req.client_now,
             db_path=_db(),
         )
         return {"reservation": res}
@@ -230,6 +237,28 @@ def api_admin_overview(
 ) -> Dict[str, Any]:
     try:
         return db.get_admin_overview(date, db_path=_db())
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.get("/api/admin/daily-log")
+def api_admin_get_daily_log(
+    date: str = Query(default_factory=lambda: dt_date.today().isoformat()),
+    _: None = Depends(require_admin),
+) -> Dict[str, Any]:
+    try:
+        return db.get_daily_snapshot(date, db_path=_db())
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.post("/api/admin/daily-log")
+def api_admin_save_daily_log(
+    req: AdminDailyLogSave,
+    _: None = Depends(require_admin),
+) -> Dict[str, Any]:
+    try:
+        return db.save_daily_snapshot(req.date, db_path=_db())
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
