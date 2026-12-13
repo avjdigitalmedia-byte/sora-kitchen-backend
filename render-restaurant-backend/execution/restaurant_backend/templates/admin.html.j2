@@ -1,0 +1,2485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Host &amp; Table Availability Portal &mdash; {{ venue_name }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --espresso: #171311;
+      --espresso-2: #221c18;
+      --espresso-3: #2e2621;
+      --linen: #f6f1ea;
+      --surface: #fffdf9;
+      --surface-soft: #faf5ed;
+      --ink: #1e1916;
+      --ink-muted: #6c6258;
+      --border: #e5dcd0;
+      --border-strong: #d3c5b2;
+      --accent: #c55d35;
+      --accent-hover: #ab4a25;
+      --accent-soft: #fbece5;
+      --sage: #235c36;
+      --sage-bg: #eaf5ed;
+      --sage-border: #c1dfc9;
+      --gold: #6c5012;
+      --gold-bg: #f6efd9;
+      --gold-border: #ded0a4;
+      --danger: #9f2d27;
+      --danger-bg: #fbeaea;
+      --danger-border: #e9bcbc;
+      --muted-bg: #f0ebe3;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 2px 8px rgba(23, 19, 17, 0.04);
+      --font-serif: 'Cormorant Garamond', Georgia, serif;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--linen);
+      color: var(--ink);
+      line-height: 1.48;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .serif { font-family: var(--font-serif); letter-spacing: -0.015em; }
+    .mono { font-family: var(--font-mono); }
+    .hidden { display: none !important; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      font-family: var(--font-sans);
+      font-size: 0.83rem;
+      font-weight: 600;
+      padding: 0.52rem 0.95rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); background: #fffaf7; }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: #fff; }
+    .btn-dark { background: var(--espresso); border-color: var(--espresso); color: #fff; }
+    .btn-dark:hover { background: var(--espresso-3); border-color: var(--espresso-3); color: #fff; }
+    .btn-sm { padding: 0.32rem 0.68rem; font-size: 0.76rem; }
+
+    label.field-label {
+      display: block;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-bottom: 0.3rem;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    input[type="date"],
+    input[type="time"],
+    input[type="number"],
+    input[type="password"],
+    select {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      display: block;
+      box-sizing: border-box;
+      padding: 0.52rem 0.72rem;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      color: var(--ink);
+      background: var(--surface);
+    }
+    input[type="date"], input[type="time"] {
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(197, 93, 53, 0.14);
+    }
+
+    /* PIN GATE */
+    .auth-screen {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 1.5rem;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(197, 93, 53, 0.2), transparent 46%),
+        var(--espresso);
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 2.2rem 2rem;
+      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.38);
+      text-align: center;
+    }
+    .crest {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 0.9rem;
+      border-radius: 12px;
+      background: var(--espresso);
+      color: #f6efe4;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-serif);
+      font-size: 1.4rem;
+      font-weight: 700;
+    }
+    .auth-card h1 { font-size: 1.9rem; line-height: 1.12; margin-bottom: 0.35rem; }
+    .auth-card p.sub { font-size: 0.86rem; color: var(--ink-muted); margin-bottom: 1.35rem; }
+    .pin-row { display: flex; gap: 0.55rem; margin-bottom: 0.85rem; }
+    .pin-row input {
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 1.1rem;
+      letter-spacing: 0.24em;
+    }
+    .auth-hint {
+      margin-top: 1.1rem;
+      padding: 0.6rem 0.85rem;
+      border-radius: var(--radius-sm);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .auth-err {
+      margin-top: 0.55rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--danger);
+      min-height: 1.2rem;
+    }
+
+    /* SHELL & SIDEBAR */
+    .shell { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 248px;
+      flex: 0 0 248px;
+      background: var(--espresso);
+      color: #f4eee4;
+      padding: 1.25rem 1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+    .sb-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      margin-bottom: 1rem;
+    }
+    .sb-crest {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: rgba(197, 93, 53, 0.22);
+      border: 1px solid rgba(212, 111, 72, 0.45);
+      color: #f6b092;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-serif);
+      font-size: 1.1rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .sb-title { font-family: var(--font-serif); font-size: 1.2rem; font-weight: 600; line-height: 1.12; }
+    .sb-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.68rem;
+      color: #a8d8b6;
+      margin-top: 0.18rem;
+    }
+    .sb-badge .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #4cd077;
+      box-shadow: 0 0 6px rgba(76, 208, 119, 0.75);
+    }
+
+    .sb-date-box {
+      background: var(--espresso-2);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: var(--radius-md);
+      padding: 0.78rem;
+      margin-bottom: 1rem;
+    }
+    .sb-date-box label {
+      display: block;
+      font-size: 0.66rem;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: #b7aba0;
+      margin-bottom: 0.36rem;
+    }
+    .sb-date-box input[type="date"] {
+      background: var(--espresso);
+      border-color: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      font-size: 0.82rem;
+    }
+    .sb-date-pills {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.38rem;
+      margin-top: 0.45rem;
+    }
+    .sb-mini-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #e6ded4;
+      border-radius: 6px;
+      padding: 0.3rem 0.45rem;
+      font-size: 0.73rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .sb-mini-btn:hover { background: rgba(197, 93, 53, 0.28); color: #fff; }
+
+    .side-nav { display: flex; flex-direction: column; gap: 0.25rem; }
+    .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.62rem 0.78rem;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: transparent;
+      color: #d7cec3;
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+    }
+    .nav-btn:hover { background: rgba(255, 255, 255, 0.07); color: #fff; }
+    .nav-btn.active {
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+    .nav-count {
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      padding: 0.08rem 0.42rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+    }
+
+    .sb-footer {
+      padding-top: 0.9rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 0.42rem;
+    }
+    .sb-link {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.5rem 0.72rem;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #efe7dc;
+      font-size: 0.79rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .sb-link:hover { background: rgba(255, 255, 255, 0.12); }
+
+    /* WORKSPACE */
+    .workspace {
+      flex: 1;
+      min-width: 0;
+      padding: 1.4rem 1.8rem 2.8rem;
+      max-width: 1400px;
+    }
+
+    .mobile-bar {
+      display: none;
+      background: var(--espresso);
+      color: #fff;
+      padding: 0.8rem 1rem;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .page-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.15rem;
+      padding-bottom: 0.9rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .page-head h1 { font-size: 2rem; line-height: 1.08; }
+    .page-sub { font-size: 0.84rem; color: var(--ink-muted); margin-top: 0.15rem; }
+    .head-actions { display: flex; gap: 0.55rem; flex-wrap: wrap; align-items: center; }
+
+    .sync-status {
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      color: var(--sage);
+      background: var(--sage-bg);
+      border: 1px solid var(--sage-border);
+      padding: 0.34rem 0.65rem;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    /* 3 CALM KPIs */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1.15rem;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0.9rem 1.1rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .kpi-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+    .kpi-val {
+      font-family: var(--font-serif);
+      font-size: 1.95rem;
+      font-weight: 700;
+      line-height: 1.1;
+      margin-top: 0.2rem;
+    }
+    .kpi-note { font-size: 0.76rem; color: var(--ink-muted); margin-top: 0.2rem; }
+
+    /* CARDS */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1.15rem 1.25rem;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 1.15rem;
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.9rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.9rem;
+    }
+    .card-head h2 { font-size: 1.45rem; line-height: 1.15; }
+    .card-desc { font-size: 0.82rem; color: var(--ink-muted); margin-top: 0.14rem; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.9rem; }
+
+    .pill-group { display: flex; gap: 0.42rem; flex-wrap: wrap; align-items: center; }
+    .pill-tab {
+      padding: 0.38rem 0.82rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-soft);
+      font-size: 0.79rem;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .pill-tab.active {
+      background: var(--espresso);
+      border-color: var(--espresso);
+      color: #fff;
+    }
+
+    .legend {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      align-items: center;
+    }
+    .leg-item { display: inline-flex; align-items: center; gap: 0.3rem; }
+    .leg-swatch { width: 10px; height: 10px; border-radius: 3px; border: 1px solid transparent; }
+
+    /* COMPACT MATRIX */
+    .matrix-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+    table.matrix {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.78rem;
+    }
+    table.matrix th, table.matrix td {
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      padding: 0.36rem;
+      vertical-align: middle;
+    }
+    table.matrix th {
+      background: var(--surface-soft);
+      font-weight: 600;
+      font-size: 0.73rem;
+      color: var(--ink-muted);
+      text-align: center;
+      white-space: nowrap;
+      padding: 0.48rem 0.4rem;
+    }
+    table.matrix th.sticky-col,
+    table.matrix td.sticky-col {
+      position: sticky;
+      left: 0;
+      z-index: 3;
+      background: var(--surface);
+      text-align: left;
+      min-width: 155px;
+      padding: 0.42rem 0.7rem;
+      border-right: 2px solid var(--border-strong);
+    }
+    table.matrix th.sticky-col { background: var(--surface-soft); z-index: 4; }
+    table.matrix tr.zone-sep td {
+      background: #f1e9dc;
+      font-size: 0.69rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      padding: 0.34rem 0.7rem;
+    }
+
+    .tbl-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .tbl-name { font-weight: 600; color: var(--ink); font-size: 0.81rem; }
+    .tbl-cap { font-size: 0.71rem; color: var(--ink-muted); font-family: var(--font-mono); }
+
+    .cell-btn {
+      width: 100%;
+      min-width: 78px;
+      padding: 0.34rem 0.4rem;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      font-family: var(--font-sans);
+      font-size: 0.73rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: transform 0.1s ease;
+    }
+    .cell-btn:hover { transform: translateY(-1px); }
+    .cell-open { background: var(--sage-bg); color: var(--sage); border-color: var(--sage-border); font-weight: 500; }
+    .cell-booked { background: var(--accent-soft); color: #963f1e; border-color: #ebc3b2; }
+    .cell-seated { background: var(--gold-bg); color: var(--gold); border-color: var(--gold-border); }
+    .cell-closed {
+      background: var(--muted-bg);
+      color: #93897f;
+      border-color: var(--border);
+      border-style: dashed;
+      cursor: not-allowed;
+    }
+    .cell-closed:hover { transform: none; }
+
+    /* LEDGER TABLE */
+    .table-wrap { overflow-x: auto; }
+    table.ledger { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+    table.ledger th {
+      text-align: left;
+      padding: 0.6rem 0.55rem;
+      font-size: 0.69rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      border-bottom: 1px solid var(--border-strong);
+      background: var(--surface-soft);
+      white-space: nowrap;
+    }
+    table.ledger td {
+      padding: 0.68rem 0.55rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    table.ledger tr:hover td { background: #fbf8f3; }
+
+    .badge {
+      display: inline-block;
+      padding: 0.18rem 0.52rem;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: capitalize;
+    }
+    .b-confirmed { background: var(--sage-bg); color: var(--sage); }
+    .b-seated { background: var(--accent-soft); color: #9c3f1d; }
+    .b-completed { background: var(--gold-bg); color: var(--gold); }
+    .b-cancelled { background: var(--danger-bg); color: var(--danger); }
+    .b-received, .b-preparing, .b-ready, .b-picked_up { background: var(--gold-bg); color: var(--gold); }
+
+    .zone-bar { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1rem; }
+    .zone-chip {
+      flex: 1 1 230px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.75rem 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+    }
+
+    .floor-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      padding: 0.95rem 1.05rem;
+      margin-bottom: 0.9rem;
+    }
+    .tbl-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      padding: 0.52rem 0;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .tbl-row:last-child { border-bottom: none; }
+
+    .weekday-grid { display: flex; gap: 0.32rem; flex-wrap: wrap; margin-top: 0.3rem; }
+    .wd-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.25rem 0.48rem;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-soft);
+      font-size: 0.73rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .wd-pill input { width: auto; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(23, 19, 17, 0.56);
+      backdrop-filter: blur(3px);
+      display: grid;
+      place-items: center;
+      padding: 1rem;
+      z-index: 80;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 540px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 1.4rem;
+      box-shadow: 0 28px 60px rgba(0, 0, 0, 0.28);
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 0.7rem;
+      margin-bottom: 0.95rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.8rem; }
+    .span-2 { grid-column: span 2; }
+
+    /* WHOLE DAY STORED LOG */
+    .daily-store-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding: 0.78rem 0.95rem;
+      border-radius: var(--radius-sm);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      margin-bottom: 0.95rem;
+    }
+    .daily-auto-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-size: 0.82rem;
+      cursor: pointer;
+      color: var(--ink);
+    }
+    .daily-auto-toggle input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--sage);
+      cursor: pointer;
+    }
+    .stored-days-wrap {
+      display: flex;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 0.2rem;
+    }
+    .stored-day-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.36rem 0.72rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .stored-day-pill:hover { border-color: var(--accent); color: var(--accent); }
+    .stored-day-pill.active {
+      background: var(--espresso);
+      border-color: var(--espresso);
+      color: #fff;
+    }
+    .daily-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+    .daily-stat {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.7rem 0.85rem;
+    }
+    .daily-stat-k { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-muted); font-weight: 700; }
+    .daily-stat-v { font-family: var(--serif); font-size: 1.45rem; font-weight: 600; color: var(--ink); margin-top: 0.12rem; }
+    .daily-stat-s { font-size: 0.74rem; color: var(--ink-muted); margin-top: 0.1rem; }
+
+    .toast {
+      position: fixed;
+      right: 1.25rem;
+      bottom: 1.25rem;
+      z-index: 120;
+      background: var(--espresso);
+      color: #fff;
+      padding: 0.75rem 1.1rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.83rem;
+      font-weight: 500;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.28);
+      border-left: 4px solid var(--accent);
+    }
+
+    code.snippet {
+      display: block;
+      padding: 0.85rem 1rem;
+      background: var(--espresso);
+      color: #f6efe4;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 0.77rem;
+      overflow-x: auto;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 960px) {
+      .shell { flex-direction: column; }
+      .mobile-bar { display: flex; }
+      .sidebar {
+        position: fixed;
+        left: -270px;
+        top: 0;
+        bottom: 0;
+        z-index: 60;
+        transition: left 0.2s ease;
+        box-shadow: 12px 0 36px rgba(0, 0, 0, 0.35);
+      }
+      .sidebar.open { left: 0; }
+      .workspace { padding: 1.05rem 0.9rem 2.2rem; }
+      .kpi-grid, .daily-summary-grid, .grid-2, .grid-3, .form-grid { grid-template-columns: 1fr; }
+      .daily-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .span-2 { grid-column: span 1; }
+    }
+
+    @media (max-width: 640px) {
+      .btn, button { touch-action: manipulation; }
+      input[type="text"],
+      input[type="email"],
+      input[type="tel"],
+      input[type="date"],
+      input[type="time"],
+      input[type="number"],
+      input[type="password"],
+      select { font-size: 16px; min-height: 44px; }
+      .mobile-bar .btn { min-height: 40px; padding: 0.45rem 0.78rem; }
+      .page-head h1 { font-size: 1.65rem; }
+      .card { padding: 0.95rem 0.9rem; }
+      .pill-tab { min-height: 40px; padding: 0.38rem 0.72rem; font-size: 0.76rem; }
+      table.matrix th.sticky-col,
+      table.matrix td.sticky-col {
+        min-width: 102px;
+        padding: 0.36rem 0.48rem;
+      }
+      .tbl-line { flex-direction: column; align-items: flex-start; gap: 0.08rem; }
+      .cell-btn { min-width: 68px; min-height: 38px; font-size: 0.72rem; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .kpi-card:last-child { grid-column: span 2; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- PIN GATE -->
+  <section id="auth-gate" class="auth-screen">
+    <div class="auth-card">
+      <div class="crest">SK</div>
+      <h1 class="serif">Host &amp; Table Availability Portal</h1>
+      <p class="sub"><span id="auth-venue-label">{{ venue_name }}</span> &middot; Live 15-Table Floor</p>
+      <form id="pin-form">
+        <div class="pin-row">
+          <input id="pin-input" type="password" inputmode="numeric" maxlength="16" placeholder="Host PIN" autocomplete="current-password" required>
+          <button type="submit" class="btn btn-primary">Unlock</button>
+        </div>
+      </form>
+      <p id="pin-error" class="auth-err"></p>
+      <div class="auth-hint">
+        <span>Demo PIN: <strong class="mono">4180</strong></span>
+        <a href="/" style="color:var(--accent);font-weight:600;text-decoration:none;">Customer Site &rarr;</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN HOST PORTAL -->
+  <div id="app-shell" class="shell hidden">
+    <header class="mobile-bar">
+      <div>
+        <strong class="serif" style="font-size:1.2rem;" id="mb-venue-name">{{ venue_name }}</strong>
+        <div style="font-size:0.7rem;color:#c7bdb2;">15-Table Host Desk</div>
+      </div>
+      <div style="display:flex;gap:0.45rem;">
+        <button type="button" class="btn btn-sm btn-primary" id="mb-walkin-btn">+ Walk-In</button>
+        <button type="button" class="btn btn-sm" id="mb-menu-btn">Menu</button>
+      </div>
+    </header>
+
+    <aside id="sidebar" class="sidebar">
+      <div>
+        <div class="sb-brand">
+          <div class="sb-crest">SK</div>
+          <div>
+            <div class="sb-title" id="sb-venue-name">{{ venue_name }}</div>
+            <div class="sb-badge"><span class="dot"></span> Auto-Sync Active</div>
+          </div>
+        </div>
+
+        <div class="sb-date-box">
+          <label for="adm-date">Matrix Service Date</label>
+          <input id="adm-date" type="date" value="{{ today_iso }}">
+          <div class="sb-date-pills">
+            <button type="button" class="sb-mini-btn" id="btn-today">Today</button>
+            <button type="button" class="sb-mini-btn" id="btn-tomorrow">Tomorrow</button>
+          </div>
+        </div>
+
+        <nav class="side-nav" id="side-nav">
+          <button type="button" class="nav-btn active" data-tab="tab-matrix">
+            <span>Availability &amp; Arrivals</span>
+          </button>
+          <button type="button" class="nav-btn" data-tab="tab-reservations">
+            <span>Reservations</span>
+            <span class="nav-count" id="nav-res-count">0</span>
+          </button>
+          <button type="button" class="nav-btn" data-tab="tab-daily-log">
+            <span>Whole Day Log</span>
+            <span class="nav-count" id="nav-stored-count">0</span>
+          </button>
+          <button type="button" class="nav-btn" data-tab="tab-setup">
+            <span>Tables &amp; Hours</span>
+          </button>
+          <button type="button" class="nav-btn" data-tab="tab-venue">
+            <span>Pickup &amp; Venue</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="sb-footer">
+        <button type="button" class="sb-link" id="refresh-btn">Refresh Now</button>
+        <a href="/" class="sb-link">Open Customer Site &rarr;</a>
+        <button type="button" class="sb-link" id="logout-btn" style="color:#f5b7a1;">Lock Portal</button>
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <div class="page-head">
+        <div>
+          <h1 class="serif" id="workspace-title">Live Availability &amp; Arrivals</h1>
+          <p class="page-sub" id="workspace-sub">15-table live view synced automatically with customer bookings.</p>
+        </div>
+        <div class="head-actions">
+          <span class="sync-status" id="sync-status-pill">Live Sync &bull; --:--:--</span>
+          <button type="button" class="btn btn-primary" id="btn-new-walkin">+ Add Walk-In</button>
+        </div>
+      </div>
+
+      <!-- 3 CALM KPIs -->
+      <section class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Bookings on Selected Date</div>
+          <div class="kpi-val" id="kpi-res">0</div>
+          <div class="kpi-note" id="kpi-covers-sub">0 guests expected</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">All Upcoming Web &amp; Desk Bookings</div>
+          <div class="kpi-val" id="kpi-upcoming">0</div>
+          <div class="kpi-note">Across Today &amp; upcoming dates</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Active Restaurant Tables</div>
+          <div class="kpi-val" id="kpi-tables">15 / 15</div>
+          <div class="kpi-note">Main Dining Room &amp; Patio</div>
+        </div>
+      </section>
+
+      <!-- TAB 1: LIVE AVAILABILITY & UPCOMING ARRIVALS -->
+      <section id="tab-matrix" class="tab-panel">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="serif">Table Availability Grid</h2>
+              <p class="card-desc">Click any <strong style="color:var(--sage);">Free</strong> slot to reserve for a walk-in, or click a guest name to seat, edit, or cancel.</p>
+            </div>
+            <div style="display:flex;gap:0.85rem;flex-wrap:wrap;align-items:center;">
+              <div class="pill-group" id="matrix-period-pills"></div>
+              <div class="legend">
+                <span class="leg-item"><span class="leg-swatch" style="background:var(--sage-bg);border-color:var(--sage-border);"></span>Free</span>
+                <span class="leg-item"><span class="leg-swatch" style="background:var(--accent-soft);border-color:#ebc3b2;"></span>Booked</span>
+                <span class="leg-item"><span class="leg-swatch" style="background:var(--gold-bg);border-color:var(--gold-border);"></span>Seated</span>
+                <span class="leg-item"><span class="leg-swatch" style="background:var(--muted-bg);border-color:var(--border);"></span>Closed</span>
+              </div>
+            </div>
+          </div>
+          <div id="matrix-container" class="matrix-wrap"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="serif">Live Upcoming Customer Reservations (All Dates)</h2>
+              <p class="card-desc">Every website or desk reservation shows here within seconds, regardless of the date picked above.</p>
+            </div>
+            <button type="button" class="btn btn-sm" id="btn-view-all-res">Full Reservations List &rarr;</button>
+          </div>
+          <div class="table-wrap" id="upcoming-live-wrap"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: RESERVATIONS -->
+      <section id="tab-reservations" class="tab-panel hidden">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="serif">Reservations</h2>
+              <p class="card-desc">Search guests, change status, or jump directly to any date on the table grid.</p>
+            </div>
+            <div style="display:flex;gap:0.55rem;flex-wrap:wrap;align-items:center;">
+              <select id="res-scope-filter" style="width:205px;">
+                <option value="upcoming">All Upcoming Dates</option>
+                <option value="selected">Whole Day (Selected Date)</option>
+                <option value="all">All Dates (History + Upcoming)</option>
+              </select>
+              <input id="res-search" type="text" placeholder="Search name, code, phone..." style="width:200px;">
+              <select id="res-status-filter" style="width:140px;">
+                <option value="all">All Statuses</option>
+                <option value="confirmed">Confirmed</option>
+                <option value="seated">Seated</option>
+                <option value="completed">Completed</option>
+                <option value="cancelled">Cancelled</option>
+              </select>
+              <button type="button" class="btn btn-sm" id="btn-goto-daily-log">Whole Day Archive &rarr;</button>
+            </div>
+          </div>
+          <div class="table-wrap" id="res-table-wrap"></div>
+        </div>
+      </section>
+
+      <!-- TAB: WHOLE DAY STORED LOG -->
+      <section id="tab-daily-log" class="tab-panel hidden">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="serif">Store &amp; Revisit Whole Day Reservations</h2>
+              <p class="card-desc">Stores every reservation for an entire day (morning cafe, lunch, and dinner&mdash;including completed &amp; cancelled) in the database and on this device so you can return anytime to inspect the day.</p>
+            </div>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
+              <input id="daily-log-date" type="date" value="{{ today_iso }}" style="width:165px;">
+              <button type="button" class="btn btn-sm" id="btn-daily-today">Today</button>
+              <button type="button" class="btn btn-sm" id="btn-daily-yesterday">Yesterday</button>
+              <button type="button" class="btn btn-sm btn-primary" id="btn-store-whole-day">Store Whole Day Now</button>
+              <button type="button" class="btn btn-sm" id="btn-export-day-csv">Download Day CSV</button>
+            </div>
+          </div>
+
+          <div class="daily-store-bar">
+            <label class="daily-auto-toggle">
+              <input type="checkbox" id="toggle-auto-store-day" checked>
+              <span><strong>Auto-store reservations for the whole day</strong> (automatically saves daily reservations as you work or when bookings arrive)</span>
+            </label>
+            <span class="badge b-confirmed" id="daily-store-status">Stored on device &bull; Ready</span>
+          </div>
+
+          <div>
+            <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--ink-muted);font-weight:700;margin-bottom:0.4rem;">Saved Days (Click Any Day to Inspect)</div>
+            <div class="stored-days-wrap" id="daily-stored-chips"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="serif" id="daily-ledger-title">Whole Day Ledger</h2>
+              <p class="card-desc" id="daily-ledger-sub">Full chronological breakdown from morning opening through late evening.</p>
+            </div>
+            <input id="daily-log-search" type="text" placeholder="Search name, code, table..." style="width:220px;">
+          </div>
+
+          <div class="daily-summary-grid" id="daily-summary-grid">
+            <div class="daily-stat">
+              <div class="daily-stat-k">Full-Day Bookings</div>
+              <div class="daily-stat-v" id="daily-stat-total">0</div>
+              <div class="daily-stat-s">All statuses combined</div>
+            </div>
+            <div class="daily-stat">
+              <div class="daily-stat-k">Guests Hosted</div>
+              <div class="daily-stat-v" id="daily-stat-covers">0</div>
+              <div class="daily-stat-s">Excluding cancelled</div>
+            </div>
+            <div class="daily-stat">
+              <div class="daily-stat-k">Meal Periods</div>
+              <div class="daily-stat-v" id="daily-stat-periods">0 / 0 / 0</div>
+              <div class="daily-stat-s">Brunch &middot; Lunch &middot; Dinner</div>
+            </div>
+            <div class="daily-stat">
+              <div class="daily-stat-k">Active / Done / Cancel</div>
+              <div class="daily-stat-v" id="daily-stat-status">0 / 0 / 0</div>
+              <div class="daily-stat-s" id="daily-stat-source">Live + Stored Ledger</div>
+            </div>
+          </div>
+
+          <div class="table-wrap" id="daily-ledger-wrap"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: TABLES & HOURS -->
+      <section id="tab-setup" class="tab-panel hidden">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="serif">Seating Section Controls</h2>
+              <p class="card-desc">Pause or reopen an entire dining section in one click.</p>
+            </div>
+          </div>
+          <div id="zone-bar" class="zone-bar"></div>
+          <div class="grid-2" id="floor-zones"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="serif">Service Hours &amp; Weekly Schedule</h2>
+              <p class="card-desc">Control Brunch, Lunch, and Dinner opening hours, intervals, and closed weekdays.</p>
+            </div>
+          </div>
+          <div id="period-grid" class="grid-3"></div>
+        </div>
+
+        <div class="grid-2" style="align-items:start;">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="serif">Block a Date or Time Slot</h2>
+                <p class="card-desc">Close a specific holiday date or section on short notice.</p>
+              </div>
+            </div>
+            <form id="override-form" class="form-grid">
+              <div>
+                <label class="field-label" for="ov-date">Date</label>
+                <input id="ov-date" type="date" value="{{ today_iso }}" required>
+              </div>
+              <div>
+                <label class="field-label" for="ov-period">Meal Period</label>
+                <select id="ov-period">
+                  <option value="*">All Periods</option>
+                  <option value="brunch">Cafe &amp; Brunch</option>
+                  <option value="lunch">Midday Lunch</option>
+                  <option value="dinner">Evening Dinner</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="ov-slot">Time Slot (24h or *)</label>
+                <input id="ov-slot" type="text" value="*" placeholder="19:30 or *">
+              </div>
+              <div>
+                <label class="field-label" for="ov-zone">Section</label>
+                <select id="ov-zone">
+                  <option value="*">All Sections</option>
+                  <option>Main Dining Room</option>
+                  <option>Patio</option>
+                </select>
+              </div>
+              <div class="span-2">
+                <label class="field-label" for="ov-note">Reason Shown to Guests</label>
+                <input id="ov-note" type="text" placeholder="e.g. Private Dining Buyout" required>
+              </div>
+              <div class="span-2">
+                <button type="submit" class="btn btn-primary" style="width:100%;">Add Blockout</button>
+              </div>
+            </form>
+            <div id="overrides-list" style="margin-top:1rem;"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="serif">Add Extra Table</h2>
+                <p class="card-desc">Add a table if your dining room or patio expands beyond 15 tables.</p>
+              </div>
+            </div>
+            <form id="add-table-form" class="form-grid">
+              <div>
+                <label class="field-label" for="nt-id">Table ID</label>
+                <input id="nt-id" type="text" placeholder="e.g. T16" maxlength="12" required>
+              </div>
+              <div>
+                <label class="field-label" for="nt-zone">Section</label>
+                <select id="nt-zone">
+                  <option>Main Dining Room</option>
+                  <option>Patio</option>
+                </select>
+              </div>
+              <div class="span-2">
+                <label class="field-label" for="nt-label">Table Name</label>
+                <input id="nt-label" type="text" placeholder="e.g. Table 16" maxlength="60" required>
+              </div>
+              <div>
+                <label class="field-label" for="nt-min">Min Guests</label>
+                <input id="nt-min" type="number" min="1" max="20" value="2" required>
+              </div>
+              <div>
+                <label class="field-label" for="nt-max">Max Guests</label>
+                <input id="nt-max" type="number" min="1" max="20" value="4" required>
+              </div>
+              <div class="span-2">
+                <button type="submit" class="btn btn-dark" style="width:100%;">Add Table</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: PICKUP & VENUE -->
+      <section id="tab-venue" class="tab-panel hidden">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="serif">Pickup Orders</h2>
+              <p class="card-desc">Orders placed from the website menu.</p>
+            </div>
+          </div>
+          <div class="table-wrap" id="orders-wrap"></div>
+        </div>
+
+        <div class="grid-2" style="align-items:start;">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="serif">Restaurant Profile</h2>
+                <p class="card-desc">Saved in SQLite for live customer availability responses.</p>
+              </div>
+            </div>
+            <form id="venue-form" class="form-grid">
+              <div class="span-2">
+                <label class="field-label" for="ven-name">Restaurant Name</label>
+                <input id="ven-name" type="text" required>
+              </div>
+              <div class="span-2">
+                <label class="field-label" for="ven-address">Address</label>
+                <input id="ven-address" type="text" required>
+              </div>
+              <div>
+                <label class="field-label" for="ven-phone">Phone</label>
+                <input id="ven-phone" type="text" required>
+              </div>
+              <div>
+                <label class="field-label" for="ven-email">Email</label>
+                <input id="ven-email" type="email" required>
+              </div>
+              <div class="span-2">
+                <button type="submit" class="btn btn-primary">Save Restaurant Info</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="serif">External Site Integration</h2>
+                <p class="card-desc">To host HTML on Netlify and point bookings to your live backend URL:</p>
+              </div>
+            </div>
+            <code class="snippet">&lt;script&gt;
+  window.VENUE_API_BASE = "https://your-backend-url.onrender.com";
+&lt;/script&gt;
+&lt;script src="app.js"&gt;&lt;/script&gt;</code>
+            <p style="font-size:0.79rem;color:var(--ink-muted);margin-top:0.8rem;">
+              Active origin: <span class="mono" id="origin-label">--</span> &middot; Change PIN with env <code class="mono">RESTAURANT_ADMIN_PIN</code>.
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL -->
+  <div id="action-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h2 class="serif" id="modal-title" style="font-size:1.5rem;">Walk-In Reservation</h2>
+          <p id="modal-sub" style="font-size:0.8rem;color:var(--ink-muted);"></p>
+        </div>
+        <button type="button" class="btn btn-sm" id="modal-close">&times; Close</button>
+      </div>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+      const ZONES = ["Main Dining Room", "Patio"];
+
+      let PIN = sessionStorage.getItem("sora_admin_pin") || "";
+      let OVERVIEW = null;
+      let SELECTED_PERIOD_KEY = "dinner";
+      let KNOWN_RES_CODES = new Set();
+      let FIRST_LOAD_DONE = false;
+      const DAILY_LEDGER_KEY = "sora_daily_ledger_v1";
+      const DAILY_AUTO_KEY = "sora_auto_store_daily";
+      const DAILY_SERVER_CACHE = {};
+      let LAST_SNAP_SIG = {};
+
+      function isAutoStoreDailyEnabled() {
+        return localStorage.getItem(DAILY_AUTO_KEY) !== "0";
+      }
+
+      function readLocalLedger() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(DAILY_LEDGER_KEY) || "{}");
+          return parsed && typeof parsed === "object" ? parsed : {};
+        } catch (_) {
+          return {};
+        }
+      }
+
+      function writeLocalLedger(ledger) {
+        try {
+          const keys = Object.keys(ledger).sort().reverse().slice(0, 60);
+          const trimmed = {};
+          keys.forEach((k) => { trimmed[k] = ledger[k]; });
+          localStorage.setItem(DAILY_LEDGER_KEY, JSON.stringify(trimmed));
+        } catch (_) {}
+      }
+
+      function upsertDayInLocalLedger(dateStr, rows, savedAtOverride) {
+        if (!dateStr) return;
+        const ledger = readLocalLedger();
+        const existing = ledger[dateStr] && Array.isArray(ledger[dateStr].reservations) ? ledger[dateStr].reservations : [];
+        const byCode = new Map();
+        existing.forEach((r) => {
+          if (r && r.code) byCode.set(r.code, { ...r, _fromStore: true });
+        });
+        (rows || []).forEach((r) => {
+          if (r && r.code) byCode.set(r.code, { ...r, _fromStore: false });
+        });
+        const merged = Array.from(byCode.values()).sort((a, b) =>
+          String(a.time_slot || "").localeCompare(String(b.time_slot || ""))
+        );
+        ledger[dateStr] = {
+          date: dateStr,
+          saved_at: savedAtOverride || new Date().toISOString(),
+          reservations: merged,
+        };
+        writeLocalLedger(ledger);
+      }
+
+      function syncAutoDailyStoreFromOverview() {
+        if (!OVERVIEW || !isAutoStoreDailyEnabled()) return;
+        const grouped = new Map();
+        grouped.set(OVERVIEW.date, OVERVIEW.reservations || []);
+        (OVERVIEW.all_reservations || OVERVIEW.upcoming_reservations || []).forEach((r) => {
+          if (!r || !r.date) return;
+          if (!grouped.has(r.date)) grouped.set(r.date, []);
+          const arr = grouped.get(r.date);
+          if (!arr.some((x) => x.code === r.code)) arr.push(r);
+        });
+        grouped.forEach((rows, dStr) => {
+          if (rows.length || dStr === OVERVIEW.date) {
+            upsertDayInLocalLedger(dStr, rows);
+          }
+        });
+        const curRows = OVERVIEW.reservations || [];
+        const sig = `${OVERVIEW.date}:${curRows.map((r) => `${r.code}:${r.status}:${r.table_id}`).join("|")}`;
+        if (curRows.length && LAST_SNAP_SIG[OVERVIEW.date] !== sig) {
+          LAST_SNAP_SIG[OVERVIEW.date] = sig;
+          api("/api/admin/daily-log", {
+            method: "POST",
+            body: JSON.stringify({ date: OVERVIEW.date }),
+          })
+            .then((snap) => {
+              DAILY_SERVER_CACHE[OVERVIEW.date] = snap;
+            })
+            .catch(() => {});
+        }
+      }
+
+      function renderStoredDayChips() {
+        const wrap = document.getElementById("daily-stored-chips");
+        const navBadge = document.getElementById("nav-stored-count");
+        const activeDate = (document.getElementById("daily-log-date")?.value || admDate.value || isoOffset(0));
+        if (!wrap) return;
+
+        const ledger = readLocalLedger();
+        const combined = new Map();
+        (OVERVIEW?.stored_dates || []).forEach((d) => {
+          combined.set(d.date, { date: d.date, count: d.total_count, hasSnap: Boolean(d.snapshot_saved_at) });
+        });
+        Object.keys(ledger).forEach((dStr) => {
+          const rows = (ledger[dStr] && ledger[dStr].reservations) || [];
+          if (!rows.length && dStr !== OVERVIEW?.today) return;
+          const prev = combined.get(dStr);
+          combined.set(dStr, {
+            date: dStr,
+            count: Math.max(prev ? prev.count : 0, rows.length),
+            hasSnap: true,
+          });
+        });
+
+        const sorted = Array.from(combined.values()).sort((a, b) => b.date.localeCompare(a.date));
+        if (navBadge) navBadge.textContent = String(sorted.filter((s) => s.count > 0).length);
+
+        if (!sorted.length) {
+          wrap.innerHTML = `<span style="font-size:0.8rem;color:var(--ink-muted);">No stored reservation days yet. Pick Today or click "Store Whole Day Now".</span>`;
+          return;
+        }
+        wrap.innerHTML = sorted
+          .map((item) => {
+            const label = item.date === OVERVIEW?.today ? `Today (${item.date})` : item.date;
+            return `<button type="button" class="stored-day-pill ${item.date === activeDate ? "active" : ""}" data-pick-stored-day="${esc(item.date)}">${esc(label)} <span style="opacity:0.78;">&bull; ${item.count}</span></button>`;
+          })
+          .join("");
+      }
+
+      function getMergedDailyRows(dateStr, serverSnap) {
+        let serverRows = [];
+        if (serverSnap && Array.isArray(serverSnap.reservations)) {
+          serverRows = serverSnap.reservations;
+        } else if (OVERVIEW && OVERVIEW.date === dateStr) {
+          serverRows = OVERVIEW.reservations || [];
+        } else if (OVERVIEW && Array.isArray(OVERVIEW.all_reservations)) {
+          serverRows = OVERVIEW.all_reservations.filter((r) => r.date === dateStr);
+        }
+
+        const ledger = readLocalLedger();
+        const localEntry = ledger[dateStr];
+        const archivedServer = (serverSnap && serverSnap.archived_reservations) || [];
+        const localRows = (localEntry && localEntry.reservations) || [];
+
+        const mergedMap = new Map();
+        localRows.forEach((r) => {
+          if (r && r.code) mergedMap.set(r.code, { ...r, _sourceTag: "Device Archive" });
+        });
+        archivedServer.forEach((r) => {
+          if (r && r.code) mergedMap.set(r.code, { ...r, _sourceTag: "DB Snapshot" });
+        });
+        serverRows.forEach((r) => {
+          if (r && r.code) mergedMap.set(r.code, { ...r, _sourceTag: "Live + Stored" });
+        });
+
+        const rows = Array.from(mergedMap.values()).sort((a, b) =>
+          String(a.time_slot || "").localeCompare(String(b.time_slot || ""))
+        );
+        return {
+          rows,
+          hasLive: serverRows.length > 0,
+          savedAt: (serverSnap && serverSnap.snapshot_saved_at) || (localEntry && localEntry.saved_at) || null,
+        };
+      }
+
+      function renderDailyLedgerRows(dateStr, serverSnap) {
+        const dStr = dateStr || isoOffset(0);
+        const searchVal = (document.getElementById("daily-log-search")?.value || "").trim().toLowerCase();
+        const merged = getMergedDailyRows(dStr, serverSnap);
+        const allDayRows = merged.rows;
+
+        let active = 0;
+        let done = 0;
+        let cancelled = 0;
+        let covers = 0;
+        const pCounts = { brunch: 0, lunch: 0, dinner: 0 };
+        allDayRows.forEach((r) => {
+          if (pCounts[r.period_key] !== undefined) pCounts[r.period_key] += 1;
+          if (r.status === "confirmed" || r.status === "seated") {
+            active += 1;
+            covers += Number(r.guests_count || 0);
+          } else if (r.status === "completed") {
+            done += 1;
+            covers += Number(r.guests_count || 0);
+          } else if (r.status === "cancelled") {
+            cancelled += 1;
+          }
+        });
+
+        const titleEl = document.getElementById("daily-ledger-title");
+        if (titleEl) titleEl.textContent = `Whole Day Ledger — ${dStr}`;
+        document.getElementById("daily-stat-total").textContent = String(allDayRows.length);
+        document.getElementById("daily-stat-covers").textContent = String(covers);
+        document.getElementById("daily-stat-periods").textContent = `${pCounts.brunch} / ${pCounts.lunch} / ${pCounts.dinner}`;
+        document.getElementById("daily-stat-status").textContent = `${active} / ${done} / ${cancelled}`;
+        document.getElementById("daily-stat-source").textContent = merged.savedAt
+          ? `Stored ${new Date(merged.savedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`
+          : "Live DB View";
+
+        const statusBadge = document.getElementById("daily-store-status");
+        if (statusBadge) {
+          statusBadge.textContent = merged.savedAt
+            ? `Stored (${dStr}) \u2022 ${allDayRows.length} reservations`
+            : `Unsaved day \u2022 ${allDayRows.length} live`;
+        }
+
+        const filtered = allDayRows.filter((r) => {
+          if (!searchVal) return true;
+          const blob = `${r.code} ${r.time_12} ${r.guest_name} ${r.guest_phone} ${r.guest_email} ${r.table_label} ${r.zone} ${r.notes || ""}`.toLowerCase();
+          return blob.includes(searchVal);
+        });
+
+        const wrap = document.getElementById("daily-ledger-wrap");
+        if (!filtered.length) {
+          wrap.innerHTML = `<p style="color:var(--ink-muted);padding:0.4rem 0;">No reservations stored for ${esc(dStr)}.</p>`;
+          return;
+        }
+        wrap.innerHTML = `<table class="ledger">
+          <thead><tr><th>Time &amp; Period</th><th>Code</th><th>Guest &amp; Contact</th><th>Party</th><th>Table &amp; Section</th><th>Status</th><th>Record</th><th>Action</th></tr></thead>
+          <tbody>
+            ${filtered.map((r) => `
+              <tr>
+                <td class="mono"><strong>${esc(r.time_12 || r.time_slot)}</strong><br><span style="font-size:0.72rem;color:var(--ink-muted);text-transform:capitalize;">${esc(r.period_key || "dinner")}</span></td>
+                <td class="mono">${esc(r.code)}</td>
+                <td><strong>${esc(r.guest_name)}</strong><div style="font-size:0.75rem;color:var(--ink-muted);">${esc(r.guest_phone)} &middot; ${esc(r.guest_email)}</div>${r.notes ? `<div style="font-size:0.72rem;color:var(--accent);margin-top:0.15rem;">Note: ${esc(r.notes)}</div>` : ""}</td>
+                <td>${r.guests_count}</td>
+                <td><strong>${esc(r.table_label)}</strong><div style="font-size:0.74rem;color:var(--ink-muted);">${esc(r.zone)}</div></td>
+                <td><span class="badge b-${esc(r.status)}">${esc(r.status)}</span></td>
+                <td><span style="font-size:0.73rem;color:var(--ink-muted);font-weight:600;">${esc(r._sourceTag || "Stored")}</span></td>
+                <td>${r._sourceTag === "Device Archive" ? `<span style="font-size:0.74rem;color:var(--ink-muted);">Archived</span>` : `<button type="button" class="btn btn-sm" data-res-edit="${esc(r.code)}">Manage</button>`}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>`;
+      }
+
+      async function loadDailyLogView(dateStr) {
+        const dStr = dateStr || isoOffset(0);
+        const dInput = document.getElementById("daily-log-date");
+        if (dInput) dInput.value = dStr;
+        let serverSnap = null;
+        try {
+          serverSnap = await api(`/api/admin/daily-log?date=${encodeURIComponent(dStr)}`);
+          DAILY_SERVER_CACHE[dStr] = serverSnap;
+          if (isAutoStoreDailyEnabled() && serverSnap.reservations) {
+            upsertDayInLocalLedger(dStr, serverSnap.reservations, serverSnap.snapshot_saved_at);
+          }
+        } catch (_) {
+          // Graceful fallback on older deployed backend without /api/admin/daily-log
+          if (OVERVIEW && OVERVIEW.date !== dStr) {
+            try {
+              const dayOv = await api(`/api/admin/overview?date=${encodeURIComponent(dStr)}`);
+              serverSnap = { date: dStr, reservations: dayOv.reservations || [] };
+              DAILY_SERVER_CACHE[dStr] = serverSnap;
+              if (isAutoStoreDailyEnabled()) upsertDayInLocalLedger(dStr, dayOv.reservations || []);
+            } catch (__) {}
+          }
+        }
+        renderStoredDayChips();
+        renderDailyLedgerRows(dStr, serverSnap || DAILY_SERVER_CACHE[dStr] || null);
+      }
+
+      async function storeWholeDayNow(dateStr) {
+        const dStr = dateStr || document.getElementById("daily-log-date")?.value || isoOffset(0);
+        let serverSnap = null;
+        try {
+          serverSnap = await api("/api/admin/daily-log", {
+            method: "POST",
+            body: JSON.stringify({ date: dStr }),
+          });
+          DAILY_SERVER_CACHE[dStr] = serverSnap;
+        } catch (_) {
+          try {
+            const ov = await api(`/api/admin/overview?date=${encodeURIComponent(dStr)}`);
+            serverSnap = { date: dStr, reservations: ov.reservations || [], snapshot_saved_at: new Date().toISOString() };
+            DAILY_SERVER_CACHE[dStr] = serverSnap;
+          } catch (__) {}
+        }
+        const merged = getMergedDailyRows(dStr, serverSnap || DAILY_SERVER_CACHE[dStr] || null);
+        upsertDayInLocalLedger(dStr, merged.rows, new Date().toISOString());
+        if (OVERVIEW) {
+          await loadOverview(true).catch(() => {});
+        }
+        renderStoredDayChips();
+        renderDailyLedgerRows(dStr, serverSnap || DAILY_SERVER_CACHE[dStr] || null);
+        notify(`Stored whole day ledger for ${dStr} (${merged.rows.length} reservations)`);
+      }
+
+      function exportDayCsv(dateStr) {
+        const dStr = dateStr || document.getElementById("daily-log-date")?.value || isoOffset(0);
+        const { rows } = getMergedDailyRows(dStr, DAILY_SERVER_CACHE[dStr] || null);
+        if (!rows.length) {
+          notify(`No reservations stored to export for ${dStr}`);
+          return;
+        }
+        const headers = ["Code", "Date", "Time", "Period", "Guest Name", "Phone", "Email", "Party", "Table", "Zone", "Status", "Occasion", "Notes"];
+        const escCsv = (val) => `"${String(val ?? "").replace(/"/g, '""')}"`;
+        const lines = [headers.map(escCsv).join(",")];
+        rows.forEach((r) => {
+          lines.push([
+            r.code, r.date, r.time_12 || r.time_slot, r.period_key,
+            r.guest_name, r.guest_phone, r.guest_email, r.guests_count,
+            r.table_label, r.zone, r.status, r.occasion, r.notes || "",
+          ].map(escCsv).join(","));
+        });
+        const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `sora-whole-day-${dStr}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        notify(`Downloaded sora-whole-day-${dStr}.csv`);
+      }
+
+      const authGate = document.getElementById("auth-gate");
+      const appShell = document.getElementById("app-shell");
+      const sidebar = document.getElementById("sidebar");
+      const pinForm = document.getElementById("pin-form");
+      const pinInput = document.getElementById("pin-input");
+      const pinError = document.getElementById("pin-error");
+      const admDate = document.getElementById("adm-date");
+      const modalBackdrop = document.getElementById("action-modal");
+      const modalTitle = document.getElementById("modal-title");
+      const modalSub = document.getElementById("modal-sub");
+      const modalBody = document.getElementById("modal-body");
+      const toastEl = document.getElementById("toast");
+      const syncStatusPill = document.getElementById("sync-status-pill");
+
+      const originLabel = document.getElementById("origin-label");
+      if (originLabel) originLabel.textContent = window.location.origin;
+
+      const liveChannel = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("sora_live_sync") : null;
+
+      function esc(val) {
+        return String(val ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      let toastTimer = null;
+      function notify(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.remove("hidden");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.add("hidden"), 3800);
+      }
+
+      async function api(path, opts = {}) {
+        const res = await fetch(path, {
+          cache: "no-store",
+          ...opts,
+          headers: {
+            "Content-Type": "application/json",
+            "X-Admin-Pin": PIN,
+            ...(opts.headers || {}),
+          },
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.detail || `Error ${res.status}`);
+        return data;
+      }
+
+      function isoOffset(days) {
+        const d = new Date();
+        d.setDate(d.getDate() + days);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      }
+
+      function pythonWeekday(dateStr) {
+        const d = new Date(dateStr + "T00:00:00");
+        return (d.getDay() + 6) % 7;
+      }
+
+      function isUserEditingSetupOrVenue() {
+        const el = document.activeElement;
+        if (!el) return false;
+        const inFormArea = el.closest("#tab-daily-log, #tab-setup, #tab-venue, #action-modal");
+        return Boolean(inFormArea && ["INPUT", "SELECT", "TEXTAREA"].includes(el.tagName));
+      }
+
+      function setActiveTab(tabId) {
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("hidden", p.id !== tabId));
+        document.querySelectorAll("#side-nav .nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabId));
+        const titles = {
+          "tab-matrix": ["Live Availability & Arrivals", "15-table live view synced automatically with customer bookings."],
+          "tab-reservations": ["Reservations", "All upcoming website & desk bookings, searchable and editable live."],
+          "tab-daily-log": ["Whole Day Log", "Store and inspect full-day reservations (morning cafe through dinner)."],
+          "tab-setup": ["Tables & Hours", "Manage the 15-table floor sections, service hours, and closed dates."],
+          "tab-venue": ["Pickup & Venue", "Counter pickup orders, restaurant info, and embed setup."],
+        };
+        const t = titles[tabId] || titles["tab-matrix"];
+        document.getElementById("workspace-title").textContent = t[0];
+        document.getElementById("workspace-sub").textContent = t[1];
+        sidebar.classList.remove("open");
+        if (tabId === "tab-daily-log") {
+          loadDailyLogView(document.getElementById("daily-log-date")?.value || admDate.value || isoOffset(0));
+        }
+      }
+
+      document.getElementById("side-nav").addEventListener("click", (e) => {
+        const btn = e.target.closest(".nav-btn[data-tab]");
+        if (btn) setActiveTab(btn.dataset.tab);
+      });
+      document.getElementById("mb-menu-btn").addEventListener("click", (e) => {
+        e.stopPropagation();
+        sidebar.classList.toggle("open");
+      });
+      document.addEventListener("click", (e) => {
+        if (sidebar.classList.contains("open") && !sidebar.contains(e.target) && e.target.id !== "mb-menu-btn") {
+          sidebar.classList.remove("open");
+        }
+      });
+      document.getElementById("btn-view-all-res").addEventListener("click", () => setActiveTab("tab-reservations"));
+
+      document.getElementById("btn-today").addEventListener("click", () => { admDate.value = isoOffset(0); loadOverview(); });
+      document.getElementById("btn-tomorrow").addEventListener("click", () => { admDate.value = isoOffset(1); loadOverview(); });
+      admDate.addEventListener("change", () => loadOverview());
+      document.getElementById("refresh-btn").addEventListener("click", () => { loadOverview(); notify("Synced latest data"); });
+
+      document.getElementById("logout-btn").addEventListener("click", () => {
+        sessionStorage.removeItem("sora_admin_pin");
+        PIN = "";
+        appShell.classList.add("hidden");
+        authGate.classList.remove("hidden");
+        pinInput.value = "";
+        pinError.textContent = "";
+      });
+
+      pinForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        PIN = pinInput.value.trim();
+        pinError.textContent = "";
+        try {
+          await loadOverview();
+          sessionStorage.setItem("sora_admin_pin", PIN);
+          authGate.classList.add("hidden");
+          appShell.classList.remove("hidden");
+        } catch (err) {
+          pinError.textContent = err.message || "Invalid Host PIN";
+        }
+      });
+
+      async function loadOverview(silent = false) {
+        if (!PIN) return;
+        const d = admDate.value || isoOffset(0);
+        const fresh = await api(`/api/admin/overview?date=${encodeURIComponent(d)}`);
+
+        const upcoming = fresh.upcoming_reservations || fresh.reservations || [];
+        if (FIRST_LOAD_DONE) {
+          const newOnes = upcoming.filter((r) => !KNOWN_RES_CODES.has(r.code) && (r.status === "confirmed" || r.status === "seated"));
+          if (newOnes.length) {
+            const first = newOnes[0];
+            notify(`New booking: ${first.guest_name} (${first.code}) • ${first.date} ${first.time_12}`);
+          }
+        }
+        KNOWN_RES_CODES = new Set(upcoming.map((r) => r.code));
+        FIRST_LOAD_DONE = true;
+        OVERVIEW = fresh;
+
+        if (syncStatusPill) {
+          const now = new Date();
+          syncStatusPill.textContent = `Live Sync \u2022 ${now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`;
+        }
+        renderAll(silent);
+      }
+
+      function renderAll(silent = false) {
+        if (!OVERVIEW) return;
+        const venue = OVERVIEW.venue || {};
+        if (venue.venue_name) {
+          document.getElementById("sb-venue-name").textContent = venue.venue_name;
+          document.getElementById("mb-venue-name").textContent = venue.venue_name;
+          document.getElementById("auth-venue-label").textContent = venue.venue_name;
+        }
+
+        const activeDayRes = OVERVIEW.reservations.filter((r) => r.status === "confirmed" || r.status === "seated");
+        const covers = activeDayRes.reduce((s, r) => s + Number(r.guests_count || 0), 0);
+        const upcomingAll = (OVERVIEW.upcoming_reservations || OVERVIEW.reservations).filter((r) => r.status === "confirmed" || r.status === "seated");
+        const activeTables = OVERVIEW.tables.filter((t) => Number(t.is_active) === 1);
+
+        document.getElementById("kpi-res").textContent = activeDayRes.length;
+        document.getElementById("kpi-covers-sub").textContent = `${covers} guests expected on ${OVERVIEW.date}`;
+        document.getElementById("kpi-upcoming").textContent = upcomingAll.length;
+        document.getElementById("kpi-tables").textContent = `${activeTables.length} / ${OVERVIEW.tables.length}`;
+        document.getElementById("nav-res-count").textContent = `${upcomingAll.length}`;
+
+        if (!OVERVIEW.periods.some((p) => p.period_key === SELECTED_PERIOD_KEY) && OVERVIEW.periods.length) {
+          SELECTED_PERIOD_KEY = OVERVIEW.periods[0].period_key;
+        }
+
+        renderMatrix();
+        renderUpcomingLive();
+        renderReservations();
+        syncAutoDailyStoreFromOverview();
+        renderStoredDayChips();
+
+        if (!silent || !document.getElementById("tab-daily-log")?.classList.contains("hidden")) {
+          const dInput = document.getElementById("daily-log-date");
+          if (dInput && !dInput.value) dInput.value = OVERVIEW.date;
+          if (!isUserEditingSetupOrVenue()) {
+            renderDailyLedgerRows(dInput ? dInput.value : OVERVIEW.date, DAILY_SERVER_CACHE[dInput ? dInput.value : OVERVIEW.date] || null);
+          }
+        }
+
+        // Avoid re-rendering interactive inputs if the user is actively typing in setup/venue
+        if (!silent || !isUserEditingSetupOrVenue()) {
+          renderFloorZones();
+          renderPeriods();
+          renderOverrides();
+          renderOrders();
+          renderVenueForm();
+        }
+      }
+
+      function isBlockedByOverride(periodKey, hhmm, zone) {
+        const d = OVERVIEW.date;
+        return OVERVIEW.overrides.some((ov) => {
+          if (ov.date !== d) return false;
+          if (ov.period_key !== "*" && ov.period_key !== periodKey) return false;
+          if (ov.time_slot !== "*" && ov.time_slot !== hhmm) return false;
+          if (ov.zone !== "*" && ov.zone !== zone) return false;
+          return true;
+        });
+      }
+
+      function renderMatrix() {
+        const pillsWrap = document.getElementById("matrix-period-pills");
+        pillsWrap.innerHTML = OVERVIEW.periods
+          .map((p) => {
+            const bookedCount = OVERVIEW.reservations.filter(
+              (r) => r.period_key === p.period_key && (r.status === "confirmed" || r.status === "seated")
+            ).length;
+            const badge = bookedCount ? ` \u2022 ${bookedCount}` : "";
+            return `<button type="button" class="pill-tab ${p.period_key === SELECTED_PERIOD_KEY ? "active" : ""}" data-period="${esc(p.period_key)}">${esc(p.label)}${badge}</button>`;
+          })
+          .join("");
+
+        const period = OVERVIEW.periods.find((p) => p.period_key === SELECTED_PERIOD_KEY);
+        const container = document.getElementById("matrix-container");
+        if (!period || !period.generated_slots || !period.generated_slots.length) {
+          container.innerHTML = `<div style="padding:1rem;color:var(--ink-muted);">No slots configured for this service period.</div>`;
+          return;
+        }
+
+        const wd = pythonWeekday(OVERVIEW.date);
+        const periodOpen = Number(period.is_enabled) === 1 && !(period.closed_weekdays || []).includes(wd);
+
+        const resMap = {};
+        OVERVIEW.reservations.forEach((r) => {
+          if (r.status === "confirmed" || r.status === "seated") {
+            resMap[`${r.time_slot}|${r.table_id}`] = r;
+          }
+        });
+
+        const grouped = {};
+        OVERVIEW.tables.forEach((t) => {
+          (grouped[t.zone] = grouped[t.zone] || []).push(t);
+        });
+
+        const slots = period.generated_slots;
+        let html = `<table class="matrix"><thead><tr><th class="sticky-col">Table (${OVERVIEW.tables.length})</th>`;
+        slots.forEach((s) => { html += `<th class="mono">${esc(s.time_12)}</th>`; });
+        html += `</tr></thead><tbody>`;
+
+        Object.entries(grouped).forEach(([zone, tables]) => {
+          html += `<tr class="zone-sep"><td colspan="${slots.length + 1}">${esc(zone)}</td></tr>`;
+          tables.forEach((t) => {
+            const tblActive = Number(t.is_active) === 1;
+            html += `<tr><td class="sticky-col">
+              <div class="tbl-line">
+                <span class="tbl-name">${esc(t.label)}</span>
+                <span class="tbl-cap">${t.min_guests}&ndash;${t.max_guests}p${tblActive ? "" : " (Off)"}</span>
+              </div>
+            </td>`;
+
+            slots.forEach((s) => {
+              const booked = resMap[`${s.time_24}|${t.id}`];
+              const blocked = !periodOpen || !tblActive || isBlockedByOverride(period.period_key, s.time_24, t.zone);
+
+              if (booked) {
+                const cls = booked.status === "seated" ? "cell-seated" : "cell-booked";
+                const firstName = booked.guest_name.split(" ")[0];
+                html += `<td>
+                  <button type="button" class="cell-btn ${cls}" data-action="inspect-res" data-code="${esc(booked.code)}" title="${esc(booked.guest_name)} (${booked.guests_count}p) • ${esc(booked.code)}">
+                    ${esc(firstName)} (${booked.guests_count}p)
+                  </button>
+                </td>`;
+              } else if (blocked) {
+                html += `<td><button type="button" class="cell-btn cell-closed" disabled>Closed</button></td>`;
+              } else {
+                html += `<td>
+                  <button type="button" class="cell-btn cell-open" data-action="quick-book"
+                    data-period="${esc(period.period_key)}"
+                    data-slot="${esc(s.time_24)}"
+                    data-zone="${esc(t.zone)}"
+                    data-guests="${Math.max(Number(t.min_guests), Math.min(2, Number(t.max_guests)))}">
+                    Free
+                  </button>
+                </td>`;
+              }
+            });
+            html += `</tr>`;
+          });
+        });
+
+        html += `</tbody></table>`;
+        container.innerHTML = html;
+      }
+
+      document.getElementById("matrix-period-pills").addEventListener("click", (e) => {
+        const b = e.target.closest("button[data-period]");
+        if (!b) return;
+        SELECTED_PERIOD_KEY = b.dataset.period;
+        renderMatrix();
+      });
+
+      document.getElementById("matrix-container").addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-action]");
+        if (!btn) return;
+        if (btn.dataset.action === "inspect-res") {
+          openReservationModal(btn.dataset.code);
+        } else if (btn.dataset.action === "quick-book") {
+          openWalkInModal({
+            period_key: btn.dataset.period,
+            time_slot: btn.dataset.slot,
+            zone: btn.dataset.zone,
+            guests_count: Number(btn.dataset.guests || 2),
+          });
+        }
+      });
+
+      function renderUpcomingLive() {
+        const wrap = document.getElementById("upcoming-live-wrap");
+        const active = (OVERVIEW.upcoming_reservations || OVERVIEW.reservations).filter(
+          (r) => r.status === "confirmed" || r.status === "seated"
+        );
+        if (!active.length) {
+          wrap.innerHTML = `<p style="color:var(--ink-muted);font-size:0.85rem;">No upcoming customer or desk reservations yet. Any booking submitted on the website will appear here automatically.</p>`;
+          return;
+        }
+        wrap.innerHTML = `<table class="ledger">
+          <thead><tr><th>Date &amp; Time</th><th>Guest</th><th>Party</th><th>Table</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>
+            ${active.map((r) => {
+              const needsJump = r.date !== OVERVIEW.date || r.period_key !== SELECTED_PERIOD_KEY;
+              return `<tr>
+                <td class="mono">${esc(r.date)}<br><span style="color:var(--ink-muted);font-size:0.74rem;">${esc(r.time_12)}</span></td>
+                <td><strong>${esc(r.guest_name)}</strong> <span class="mono" style="font-size:0.72rem;color:var(--ink-muted);">${esc(r.code)}</span><br><span style="font-size:0.75rem;color:var(--ink-muted);">${esc(r.guest_phone)}</span></td>
+                <td>${r.guests_count}</td>
+                <td><strong>${esc(r.table_label)}</strong><div style="font-size:0.74rem;color:var(--ink-muted);">${esc(r.zone)}</div></td>
+                <td><span class="badge b-${esc(r.status)}">${esc(r.status)}</span></td>
+                <td style="display:flex;gap:0.35rem;flex-wrap:wrap;">
+                  ${r.status === "confirmed" ? `<button type="button" class="btn btn-sm btn-primary" data-res-status="seated" data-code="${esc(r.code)}">Seat</button>` : `<button type="button" class="btn btn-sm" data-res-status="completed" data-code="${esc(r.code)}">Complete</button>`}
+                  <button type="button" class="btn btn-sm" data-res-edit="${esc(r.code)}">Edit</button>
+                  ${needsJump ? `<button type="button" class="btn btn-sm" data-jump-date="${esc(r.date)}" data-jump-period="${esc(r.period_key)}">Show Grid</button>` : ""}
+                </td>
+              </tr>`;
+            }).join("")}
+          </tbody>
+        </table>`;
+      }
+
+      function renderReservations() {
+        const wrap = document.getElementById("res-table-wrap");
+        const scope = document.getElementById("res-scope-filter").value;
+        const filterVal = document.getElementById("res-status-filter").value;
+        const searchVal = (document.getElementById("res-search").value || "").trim().toLowerCase();
+
+        const pool = scope === "selected"
+          ? OVERVIEW.reservations
+          : scope === "all"
+            ? (OVERVIEW.all_reservations || OVERVIEW.upcoming_reservations || OVERVIEW.reservations)
+            : (OVERVIEW.upcoming_reservations || OVERVIEW.reservations);
+        const rows = pool.filter((r) => {
+          if (filterVal !== "all" && r.status !== filterVal) return false;
+          if (searchVal) {
+            const blob = `${r.code} ${r.date} ${r.guest_name} ${r.guest_phone} ${r.table_label} ${r.zone}`.toLowerCase();
+            if (!blob.includes(searchVal)) return false;
+          }
+          return true;
+        });
+
+        if (!rows.length) {
+          wrap.innerHTML = `<p style="color:var(--ink-muted);padding:0.4rem 0;">No reservations match the current filter.</p>`;
+          return;
+        }
+
+        wrap.innerHTML = `<table class="ledger">
+          <thead><tr><th>Code</th><th>Date &amp; Time</th><th>Guest &amp; Phone</th><th>Party</th><th>Table</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody>
+            ${rows.map((r) => `
+              <tr>
+                <td class="mono">${esc(r.code)}</td>
+                <td class="mono">${esc(r.date)}<br><span style="font-size:0.74rem;color:var(--ink-muted);">${esc(r.time_12)}</span></td>
+                <td><strong>${esc(r.guest_name)}</strong><div style="font-size:0.75rem;color:var(--ink-muted);">${esc(r.guest_phone)} &middot; ${esc(r.guest_email)}</div></td>
+                <td>${r.guests_count}</td>
+                <td><strong>${esc(r.table_label)}</strong><div style="font-size:0.74rem;color:var(--ink-muted);">${esc(r.zone)}</div></td>
+                <td>
+                  <select data-res-select="${esc(r.code)}" style="width:124px;padding:0.3rem 0.42rem;font-size:0.76rem;">
+                    ${["confirmed", "seated", "completed", "cancelled"].map((s) => `<option value="${s}" ${r.status === s ? "selected" : ""}>${s}</option>`).join("")}
+                  </select>
+                </td>
+                <td><button type="button" class="btn btn-sm" data-res-edit="${esc(r.code)}">Manage</button></td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>`;
+      }
+
+      document.getElementById("res-scope-filter").addEventListener("change", renderReservations);
+      document.getElementById("res-status-filter").addEventListener("change", renderReservations);
+      document.getElementById("res-search").addEventListener("input", renderReservations);
+
+      async function quickUpdateResStatus(code, status) {
+        try {
+          await api(`/api/admin/reservations/${encodeURIComponent(code)}`, {
+            method: "PATCH",
+            body: JSON.stringify({ status }),
+          });
+          notify(`${code} marked ${status}`);
+          if (liveChannel) liveChannel.postMessage({ type: "admin_update", ts: Date.now() });
+          await loadOverview();
+        } catch (err) {
+          notify(err.message);
+        }
+      }
+
+      document.addEventListener("click", (e) => {
+        const statusBtn = e.target.closest("button[data-res-status]");
+        if (statusBtn) {
+          quickUpdateResStatus(statusBtn.dataset.code, statusBtn.dataset.resStatus);
+          return;
+        }
+        const editBtn = e.target.closest("button[data-res-edit]");
+        if (editBtn) {
+          openReservationModal(editBtn.dataset.resEdit);
+          return;
+        }
+        const jumpBtn = e.target.closest("button[data-jump-date]");
+        if (jumpBtn) {
+          admDate.value = jumpBtn.dataset.jumpDate;
+          SELECTED_PERIOD_KEY = jumpBtn.dataset.jumpPeriod || "dinner";
+          setActiveTab("tab-matrix");
+          loadOverview();
+        }
+      });
+
+      document.addEventListener("change", (e) => {
+        const sel = e.target.closest("select[data-res-select]");
+        if (sel) quickUpdateResStatus(sel.dataset.resSelect, sel.value);
+      });
+
+      function renderFloorZones() {
+        const grouped = {};
+        OVERVIEW.tables.forEach((t) => { (grouped[t.zone] = grouped[t.zone] || []).push(t); });
+
+        document.getElementById("zone-bar").innerHTML = Object.entries(grouped).map(([zone, tables]) => {
+          const activeCount = tables.filter((t) => Number(t.is_active) === 1).length;
+          const noneActive = activeCount === 0;
+          return `<div class="zone-chip">
+            <div>
+              <strong style="font-size:0.86rem;">${esc(zone)}</strong>
+              <div style="font-size:0.74rem;color:var(--ink-muted);">${activeCount} of ${tables.length} tables active</div>
+            </div>
+            <button type="button" class="btn btn-sm ${noneActive ? "btn-primary" : ""}" data-zone-toggle="${esc(zone)}" data-next-active="${noneActive ? "1" : "0"}">
+              ${noneActive ? "Reopen Section" : "Pause Section"}
+            </button>
+          </div>`;
+        }).join("");
+
+        document.getElementById("floor-zones").innerHTML = Object.entries(grouped).map(([zone, tables]) => `
+          <div class="floor-card">
+            <h3 class="serif" style="font-size:1.25rem;margin-bottom:0.45rem;">${esc(zone)}</h3>
+            ${tables.map((t) => `
+              <div class="tbl-row">
+                <div>
+                  <strong>${esc(t.label)}</strong>
+                  <span style="font-size:0.76rem;color:var(--ink-muted);margin-left:0.35rem;">(${t.min_guests}&ndash;${t.max_guests} guests)</span>
+                </div>
+                <button type="button" class="btn btn-sm ${Number(t.is_active) ? "btn-dark" : ""}" data-toggle-table="${esc(t.id)}" data-active="${Number(t.is_active) ? "0" : "1"}">
+                  ${Number(t.is_active) ? "Active" : "Paused"}
+                </button>
+              </div>
+            `).join("")}
+          </div>
+        `).join("");
+      }
+
+      document.getElementById("zone-bar").addEventListener("click", async (e) => {
+        const b = e.target.closest("button[data-zone-toggle]");
+        if (!b) return;
+        try {
+          await api("/api/admin/zones/toggle", {
+            method: "POST",
+            body: JSON.stringify({ zone: b.dataset.zoneToggle, is_active: b.dataset.nextActive === "1" }),
+          });
+          notify(`${b.dataset.zoneToggle} updated`);
+          if (liveChannel) liveChannel.postMessage({ type: "admin_update", ts: Date.now() });
+          await loadOverview();
+        } catch (err) {
+          notify(err.message);
+        }
+      });
+
+      document.getElementById("floor-zones").addEventListener("click", async (e) => {
+        const b = e.target.closest("button[data-toggle-table]");
+        if (!b) return;
+        try {
+          await api(`/api/admin/tables/${encodeURIComponent(b.dataset.toggleTable)}`, {
+            method: "PATCH",
+            body: JSON.stringify({ is_active: b.dataset.active === "1" }),
+          });
+          notify(`Table ${b.dataset.toggleTable} updated`);
+          if (liveChannel) liveChannel.postMessage({ type: "admin_update", ts: Date.now() });
+          await loadOverview();
+        } catch (err) {
+          notify(err.message);
+        }
+      });
+
+      document.getElementById("add-table-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        try {
+          await api("/api/admin/tables", {
+            method: "POST",
+            body: JSON.stringify({
+              table_id: document.getElementById("nt-id").value.trim(),
+              zone: document.getElementById("nt-zone").value,
+              label: document.getElementById("nt-label").value.trim(),
+              min_guests: Number(document.getElementById("nt-min").value),
+              max_guests: Number(document.getElementById("nt-max").value),
+            }),
+          });
+          e.target.reset();
+          notify("New table added");
+          if (liveChannel) liveChannel.postMessage({ type: "admin_update", ts: Date.now() });
+          await loadOverview();
+        } catch (err) {
+          notify(err.message);
+        }
+      });
+
+      function renderPeriods() {
+        document.getElementById("period-grid").innerHTML = OVERVIEW.periods.map((p) => {
+          const closedSet = new Set(p.closed_weekdays || []);
+          return `<form class="floor-card period-form" data-period="${esc(p.period_key)}">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.7rem;">
+              <strong class="serif" style="font-size:1.28rem;">${esc(p.label)}</strong>
+              <label style="display:inline-flex;align-items:center;gap:0.3rem;font-size:0.78rem;font-weight:600;cursor:pointer;">
+                <input type="checkbox" name="is_enabled" style="width:auto;" ${Number(p.is_enabled) ? "checked" : ""}> Enabled
+              </label>
+            </div>
+            <div class="form-grid" style="margin-bottom:0.65rem;">
+              <div><label class="field-label">Start</label><input type="time" name="start_time" value="${esc(p.start_time)}"></div>
+              <div><label class="field-label">Last Seating</label><input type="time" name="end_time" value="${esc(p.end_time)}"></div>
+            </div>
+            <div style="margin-bottom:0.65rem;">
+              <label class="field-label">Slot Interval</label>
+              <select name="interval_minutes">
+                ${[15, 30, 45, 60].map((m) => `<option value="${m}" ${Number(p.interval_minutes) === m ? "selected" : ""}>Every ${m} min</option>`).join("")}
+              </select>
+            </div>
+            <div style="margin-bottom:0.8rem;">
+              <label class="field-label">Closed Days</label>
+              <div class="weekday-grid">
+                ${WEEKDAYS.map((day, idx) => `<label class="wd-pill"><input type="checkbox" name="closed_wd" value="${idx}" ${closedSet.has(idx) ? "checked" : ""}><span>${day}</span></label>`).join("")}
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm" style="width:100%;">Save ${esc(p.label)}</button>
+          </form>`;
+        }).join("");
+      }
+
+      document.getElementById("period-grid").addEventListener("submit", async (e) => {
+        const form = e.target.closest("form.period-form");
+        if (!form) return;
+        e.preventDefault();
+        const key = form.dataset.period;
+        const closed = Array.from(form.querySelectorAll('input[name="closed_wd"]:checked')).map((el) => Number(el.value));
+        try {
+          await api(`/api/admin/periods/${encodeURIComponent(key)}`, {
+            method: "PATCH",
+            body: JSON.stringify({
+              start_time: form.querySelector('[name="start_time"]').value,
+              end_time: form.querySelector('[name="end_time"]').value,
+              interval_minutes: Number(form.querySelector('[name="interval_minutes"]').value),
+              is_enabled: form.querySelector('[name="is_enabled"]').checked,
+              closed_weekdays: closed,
+            }),
+          });
+          notify(`${key} hours saved`);
+          if (liveChannel) liveChannel.postMessage({ type: "admin_update", ts: Date.now() });
+          await loadOverview();
+        } catch (err) {
+          notify(err.message);
+        }
+      });
+
+      function renderOverrides() {
+        const list = document.getElementById("overrides-list");
+        if (!OVERVIEW.overrides.length) {
+          list.innerHTML = `<p style="color:var(--ink-muted);font-size:0.83rem;">No active date or zone blockouts.</p>`;
+          return;
+        }
+        list.innerHTML = OVERVIEW.overrides.map((o) => `
+          <div class="tbl-row">
+            <div>
+              <strong class="mono">${esc(o.date)}</strong> &middot; ${esc(o.period_key)} / <span class="mono">${esc(o.time_slot)}</span> / ${esc(o.zone)}
+              <div style="font-size:0.76rem;color:var(--ink-muted);">${esc(o.note || "Closed")}</div>
+            </div>
+            <button type="button" class="btn btn-sm" style="color:var(--danger);border-color:var(--danger-border);" data-del-override="${o.id}">Remove</button>
+          </div>
+        `).join("");
+      }
+
+      document.getElementById("overrides-list").addEventListener("click", async (e) => {
+        const b = e.target.closest("button[data-del-override]");
+        if (!b) return;
+        try {
+          await api(`/api/admin/overrides/${encodeURIComponent(b.dataset.delOverride)}`, { method: "DELETE" });
+          notify("Blockout removed");
+          await loadOverview();
+        } catch (err) {
+          notify(err.message);
+        }
+      });
+
+      document.getElementById("override-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        try {
+          await api("/api/admin/overrides", {
+            method: "POST",
+            body: JSON.stringify({
+              date: document.getElementById("ov-date").value,
+              period_key: document.getElementById("ov-period").value,
+              time_slot: document.getElementById("ov-slot").value.trim() || "*",
+              zone: document.getElementById("ov-zone").value,
+              is_closed: true,
+              note: document.getElementById("ov-note").value.trim(),
+            }),
+          });
+          document.getElementById("ov-note").value = "";
+          notify("Blockout added");
+          await loadOverview();
+        } catch (err) {
+          notify(err.message);
+        }
+      });
+
+      function renderOrders() {
+        const wrap = document.getElementById("orders-wrap");
+        if (!OVERVIEW.pickup_orders.length) {
+          wrap.innerHTML = `<p style="color:var(--ink-muted);">No pickup orders yet.</p>`;
+          return;
+        }
+        wrap.innerHTML = `<table class="ledger">
+          <thead><tr><th>Code</th><th>Guest</th><th>Pickup Window</th><th>Items</th><th>Total</th><th>Status</th></tr></thead>
+          <tbody>
+            ${OVERVIEW.pickup_orders.map((o) => `
+              <tr>
+                <td class="mono">${esc(o.code)}</td>
+                <td><strong>${esc(o.guest_name)}</strong><div style="font-size:0.74rem;color:var(--ink-muted);">${esc(o.guest_phone)}</div></td>
+                <td>${esc(o.pickup_window)}</td>
+                <td>${(o.items || []).map((i) => `${i.qty}&times; ${esc(i.name)}`).join(", ")}</td>
+                <td class="mono">$${Number(o.subtotal).toFixed(2)}</td>
+                <td>
+                  <select data-order-select="${esc(o.code)}" style="width:124px;padding:0.3rem 0.42rem;font-size:0.76rem;">
+                    ${["received", "preparing", "ready", "picked_up", "cancelled"].map((s) => `<option value="${s}" ${o.status === s ? "selected" : ""}>${s}</option>`).join("")}
+                  </select>
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>`;
+      }
+
+      document.getElementById("orders-wrap").addEventListener("change", async (e) => {
+        const sel = e.target.closest("select[data-order-select]");
+        if (!sel) return;
+        try {
+          await api(`/api/admin/orders/${encodeURIComponent(sel.dataset.orderSelect)}`, {
+            method: "PATCH",
+            body: JSON.stringify({ status: sel.value }),
+          });
+          notify(`Order ${sel.dataset.orderSelect} updated`);
+          await loadOverview();
+        } catch (err) {
+          notify(err.message);
+        }
+      });
+
+      function renderVenueForm() {
+        const v = OVERVIEW.venue || {};
+        document.getElementById("ven-name").value = v.venue_name || "";
+        document.getElementById("ven-address").value = v.address || "";
+        document.getElementById("ven-phone").value = v.phone || "";
+        document.getElementById("ven-email").value = v.email || "";
+      }
+
+      document.getElementById("venue-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        try {
+          await api("/api/admin/venue", {
+            method: "PATCH",
+            body: JSON.stringify({
+              venue_name: document.getElementById("ven-name").value.trim(),
+              address: document.getElementById("ven-address").value.trim(),
+              phone: document.getElementById("ven-phone").value.trim(),
+              email: document.getElementById("ven-email").value.trim(),
+            }),
+          });
+          notify("Restaurant profile updated");
+          await loadOverview();
+        } catch (err) {
+          notify(err.message);
+        }
+      });
+
+      /* Modals */
+      function closeModal() { modalBackdrop.classList.add("hidden"); modalBody.innerHTML = ""; }
+      document.getElementById("modal-close").addEventListener("click", closeModal);
+      modalBackdrop.addEventListener("click", (e) => { if (e.target === modalBackdrop) closeModal(); });
+
+      function openWalkInModal(prefill = {}) {
+        const pKey = prefill.period_key || SELECTED_PERIOD_KEY || "dinner";
+        const period = OVERVIEW.periods.find((p) => p.period_key === pKey) || OVERVIEW.periods[0];
+        const slots = (period && period.generated_slots) || [{ time_24: "18:30", time_12: "6:30 PM" }];
+        const slotVal = prefill.time_slot || slots[0].time_24;
+        const zoneVal = prefill.zone || "Main Dining Room";
+        const guestsVal = prefill.guests_count || 2;
+
+        modalTitle.textContent = "New Walk-In / Phone Booking";
+        modalSub.textContent = `Reserves a table for ${OVERVIEW.date}`;
+        modalBody.innerHTML = `
+          <form id="walkin-form" class="form-grid">
+            <div>
+              <label class="field-label">Meal Period</label>
+              <select id="wi-period">
+                ${OVERVIEW.periods.map((p) => `<option value="${esc(p.period_key)}" ${p.period_key === pKey ? "selected" : ""}>${esc(p.label)}</option>`).join("")}
+              </select>
+            </div>
+            <div>
+              <label class="field-label">Time Slot</label>
+              <select id="wi-slot">
+                ${slots.map((s) => `<option value="${esc(s.time_24)}" ${s.time_24 === slotVal ? "selected" : ""}>${esc(s.time_12)}</option>`).join("")}
+              </select>
+            </div>
+            <div>
+              <label class="field-label">Section</label>
+              <select id="wi-zone">${ZONES.map((z) => `<option ${z === zoneVal ? "selected" : ""}>${esc(z)}</option>`).join("")}</select>
+            </div>
+            <div>
+              <label class="field-label">Guests</label>
+              <input id="wi-guests" type="number" min="1" max="20" value="${guestsVal}" required>
+            </div>
+            <div>
+              <label class="field-label">Guest Name</label>
+              <input id="wi-name" type="text" placeholder="Full Name" required>
+            </div>
+            <div>
+              <label class="field-label">Phone</label>
+              <input id="wi-phone" type="tel" placeholder="(512) 555-0100" required>
+            </div>
+            <div class="span-2">
+              <label class="field-label">Email</label>
+              <input id="wi-email" type="email" value="walkin@sorakitchen.example" required>
+            </div>
+            <div class="span-2">
+              <label class="field-label">Notes</label>
+              <input id="wi-notes" type="text" placeholder="Optional notes or special occasion">
+            </div>
+            <div class="span-2" style="display:flex;justify-content:flex-end;gap:0.55rem;">
+              <button type="button" class="btn" id="wi-cancel">Cancel</button>
+              <button type="submit" class="btn btn-primary">Confirm Table</button>
+            </div>
+          </form>
+        `;
+        modalBackdrop.classList.remove("hidden");
+
+        document.getElementById("wi-cancel").addEventListener("click", closeModal);
+        document.getElementById("wi-period").addEventListener("change", (e) => {
+          const per = OVERVIEW.periods.find((p) => p.period_key === e.target.value);
+          document.getElementById("wi-slot").innerHTML = ((per && per.generated_slots) || []).map((s) => `<option value="${esc(s.time_24)}">${esc(s.time_12)}</option>`).join("");
+        });
+        document.getElementById("walkin-form").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          try {
+            const resp = await api("/api/admin/reservations", {
+              method: "POST",
+              body: JSON.stringify({
+                date: OVERVIEW.date,
+                period_key: document.getElementById("wi-period").value,
+                time_slot: document.getElementById("wi-slot").value,
+                guests_count: Number(document.getElementById("wi-guests").value),
+                zone: document.getElementById("wi-zone").value,
+                guest_name: document.getElementById("wi-name").value.trim(),
+                guest_phone: document.getElementById("wi-phone").value.trim(),
+                guest_email: document.getElementById("wi-email").value.trim(),
+                occasion: "Walk-In",
+                notes: document.getElementById("wi-notes").value.trim(),
+              }),
+            });
+            closeModal();
+            notify(`Booked ${resp.reservation.code} -> ${resp.reservation.table_label}`);
+            if (liveChannel) liveChannel.postMessage({ type: "admin_update", ts: Date.now() });
+            await loadOverview();
+          } catch (err) {
+            notify(err.message);
+          }
+        });
+      }
+
+      function openReservationModal(code) {
+        const pool = OVERVIEW.upcoming_reservations || OVERVIEW.reservations;
+        const r = OVERVIEW.reservations.find((x) => x.code === code) || pool.find((x) => x.code === code);
+        if (!r) return;
+        const allSlots = OVERVIEW.periods.flatMap((p) => p.generated_slots || []);
+        modalTitle.textContent = `${r.code} \u2014 ${r.guest_name}`;
+        modalSub.textContent = `${r.date} at ${r.time_12} \u2022 ${r.table_label} (${r.zone})`;
+        modalBody.innerHTML = `
+          <div style="display:flex;gap:0.45rem;flex-wrap:wrap;margin-bottom:0.9rem;">
+            <button type="button" class="btn btn-sm btn-primary" id="mr-seat">Seat Now</button>
+            <button type="button" class="btn btn-sm" id="mr-complete">Mark Completed</button>
+            <button type="button" class="btn btn-sm" style="color:var(--danger);border-color:var(--danger-border);" id="mr-cancel">Cancel Booking</button>
+          </div>
+          <form id="edit-res-form" class="form-grid">
+            <div>
+              <label class="field-label">Status</label>
+              <select id="er-status">${["confirmed", "seated", "completed", "cancelled"].map((s) => `<option value="${s}" ${r.status === s ? "selected" : ""}>${s}</option>`).join("")}</select>
+            </div>
+            <div>
+              <label class="field-label">Guests</label>
+              <input id="er-guests" type="number" min="1" max="20" value="${r.guests_count}" required>
+            </div>
+            <div>
+              <label class="field-label">Date</label>
+              <input id="er-date" type="date" value="${esc(r.date)}" required>
+            </div>
+            <div>
+              <label class="field-label">Time Slot</label>
+              <select id="er-slot">${allSlots.map((s) => `<option value="${esc(s.time_24)}" ${s.time_24 === r.time_slot ? "selected" : ""}>${esc(s.time_12)}</option>`).join("")}</select>
+            </div>
+            <div class="span-2">
+              <label class="field-label">Assigned Table</label>
+              <select id="er-table">${OVERVIEW.tables.map((t) => `<option value="${esc(t.id)}" ${t.id === r.table_id ? "selected" : ""}>${esc(t.label)} [${esc(t.zone)}, ${t.min_guests}-${t.max_guests}p]</option>`).join("")}</select>
+            </div>
+            <div class="span-2">
+              <label class="field-label">Notes</label>
+              <input id="er-notes" type="text" value="${esc(r.notes || "")}">
+            </div>
+            <div class="span-2" style="display:flex;justify-content:flex-end;gap:0.55rem;">
+              <button type="button" class="btn" id="er-close">Close</button>
+              <button type="submit" class="btn btn-primary">Save Changes</button>
+            </div>
+          </form>
+        `;
+        modalBackdrop.classList.remove("hidden");
+
+        document.getElementById("er-close").addEventListener("click", closeModal);
+        document.getElementById("mr-seat").addEventListener("click", async () => { closeModal(); await quickUpdateResStatus(r.code, "seated"); });
+        document.getElementById("mr-complete").addEventListener("click", async () => { closeModal(); await quickUpdateResStatus(r.code, "completed"); });
+        document.getElementById("mr-cancel").addEventListener("click", async () => { closeModal(); await quickUpdateResStatus(r.code, "cancelled"); });
+
+        document.getElementById("edit-res-form").addEventListener("submit", async (e) => {
+          e.preventDefault();
+          try {
+            await api(`/api/admin/reservations/${encodeURIComponent(r.code)}`, {
+              method: "PATCH",
+              body: JSON.stringify({
+                status: document.getElementById("er-status").value,
+                date: document.getElementById("er-date").value,
+                time_slot: document.getElementById("er-slot").value,
+                guests_count: Number(document.getElementById("er-guests").value),
+                table_id: document.getElementById("er-table").value,
+                notes: document.getElementById("er-notes").value.trim(),
+              }),
+            });
+            closeModal();
+            notify(`Updated ${r.code}`);
+            if (liveChannel) liveChannel.postMessage({ type: "admin_update", ts: Date.now() });
+            await loadOverview();
+          } catch (err) {
+            notify(err.message);
+          }
+        });
+      }
+
+      document.getElementById("btn-new-walkin").addEventListener("click", () => openWalkInModal());
+      document.getElementById("mb-walkin-btn").addEventListener("click", () => openWalkInModal());
+
+      const autoStoreEl = document.getElementById("toggle-auto-store-day");
+      if (autoStoreEl) {
+        autoStoreEl.checked = isAutoStoreDailyEnabled();
+        autoStoreEl.addEventListener("change", () => {
+          localStorage.setItem(DAILY_AUTO_KEY, autoStoreEl.checked ? "1" : "0");
+          notify(autoStoreEl.checked ? "Auto-store whole day enabled" : "Auto-store paused (manual save still available)");
+        });
+      }
+      document.getElementById("btn-goto-daily-log")?.addEventListener("click", () => {
+        const target = admDate.value || isoOffset(0);
+        const dl = document.getElementById("daily-log-date");
+        if (dl) dl.value = target;
+        setActiveTab("tab-daily-log");
+      });
+      document.getElementById("daily-log-date")?.addEventListener("change", (e) => loadDailyLogView(e.target.value));
+      document.getElementById("btn-daily-today")?.addEventListener("click", () => loadDailyLogView(isoOffset(0)));
+      document.getElementById("btn-daily-yesterday")?.addEventListener("click", () => loadDailyLogView(isoOffset(-1)));
+      document.getElementById("btn-store-whole-day")?.addEventListener("click", () => storeWholeDayNow());
+      document.getElementById("btn-export-day-csv")?.addEventListener("click", () => exportDayCsv());
+      document.getElementById("daily-log-search")?.addEventListener("input", () => {
+        const dStr = document.getElementById("daily-log-date")?.value || isoOffset(0);
+        renderDailyLedgerRows(dStr, DAILY_SERVER_CACHE[dStr] || null);
+      });
+      document.getElementById("daily-stored-chips")?.addEventListener("click", (e) => {
+        const chip = e.target.closest("[data-pick-stored-day]");
+        if (chip) loadDailyLogView(chip.dataset.pickStoredDay);
+      });
+
+      // Automatic background refresh (every 2.5 seconds) + instant cross-tab signals
+      setInterval(() => {
+        if (PIN && !document.hidden && modalBackdrop.classList.contains("hidden")) {
+          loadOverview(true).catch(() => {});
+        }
+      }, 2500);
+
+      window.addEventListener("focus", () => { if (PIN) loadOverview(true).catch(() => {}); });
+      document.addEventListener("visibilitychange", () => { if (PIN && !document.hidden) loadOverview(true).catch(() => {}); });
+      if (liveChannel) {
+        liveChannel.addEventListener("message", () => { if (PIN) loadOverview(true).catch(() => {}); });
+      }
+      window.addEventListener("storage", (e) => {
+        if (e.key === "sora_live_sync_ts" && PIN) loadOverview(true).catch(() => {});
+      });
+
+      if (PIN) {
+        loadOverview()
+          .then(() => {
+            authGate.classList.add("hidden");
+            appShell.classList.remove("hidden");
+          })
+          .catch(() => {
+            sessionStorage.removeItem("sora_admin_pin");
+            PIN = "";
+          });
+      }
+    })();
+  </script>
+</body>
+</html>
